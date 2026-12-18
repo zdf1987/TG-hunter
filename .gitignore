@@ -1,0 +1,17 @@
+# data and results (each user builds their own)
+data/
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+# PyInstaller
+build/
+dist/
+# editors / systems
+.DS_Store
+.idea/
+.vscode/
+*.swp
+# documents being edited
+~$*.docx
