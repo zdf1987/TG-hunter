@@ -55,8 +55,10 @@ python3 TGH_Tools.py ani -i genomes/ -o ani_out --format xlsx
 
 ## Manual
 
-User manual in English and Chinese: [`docs/TG-hunter_Manual_EN.docx`](docs/TG-hunter_Manual_EN.docx),
-[`docs/TG-hunter_Manual_ZH.docx`](docs/TG-hunter_Manual_ZH.docx) (also attached to every release).
+- User manual: [English](docs/TG-hunter_Manual_EN.pdf), [中文](docs/TG-hunter_Manual_ZH.pdf)
+- Command-line guide (all scripts, options and methods): [English](docs/TG-hunter_CLI_Guide_EN.pdf)
+
+The PDF files are also attached to every release.
 
 ## Building the programs
 
@@ -95,5 +97,5 @@ NCBI，只在有证据（登录号或菌株号）时才把信息放到基因组�
   首次打开时 Windows 选“更多信息 → 仍要运行”，macOS 右键点击应用选“打开”。
 - 从源代码运行：`git clone https://github.com/zdf1987/TG-hunter.git`，`pip install -r requirements.txt`，然后 `python3 TGH_GUI.py`。
 - 16S 和 ANI 功能需要 BLAST+。
-- 用户手册（中文）：`docs/TG-hunter_Manual_ZH.docx`。
+- 用户手册（中文）：[`docs/TG-hunter_Manual_ZH.pdf`](docs/TG-hunter_Manual_ZH.pdf)；命令行说明（英文）：[`docs/TG-hunter_CLI_Guide_EN.pdf`](docs/TG-hunter_CLI_Guide_EN.pdf)。
 - 许可证：GNU 通用公共许可证第 3 版（GPL-3.0），见 `LICENSE`。

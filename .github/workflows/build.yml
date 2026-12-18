@@ -74,22 +74,22 @@ jobs:
           # the windowed program must still give the output of its scripts to a pipe
           $out = & dist\TG-hunter\TG-hunter.exe --cli tools --help | Out-String
           if ($out -notmatch "rename") { Write-Error "CLI mode gives no output"; exit 1 }
-          Copy-Item docs\*.docx, LICENSE dist\TG-hunter\
+          Copy-Item docs\*.pdf, LICENSE dist\TG-hunter\
           Compress-Archive -Path dist\TG-hunter -DestinationPath "$env:ARCHIVE.zip"
 
       - name: Test and package (macOS)
         if: runner.os == 'macOS'
         run: |
           dist/TG-hunter.app/Contents/MacOS/TG-hunter --cli tools --help | grep -q rename
-          mkdir -p pkg && cp -R dist/TG-hunter.app pkg/ && cp docs/*.docx LICENSE pkg/
+          mkdir -p pkg && cp -R dist/TG-hunter.app pkg/ && cp docs/*.pdf LICENSE pkg/
           ditto -c -k --sequesterRsrc --keepParent pkg/TG-hunter.app "$ARCHIVE.zip"
-          (cd pkg && zip -q "../$ARCHIVE.zip" *.docx LICENSE)
+          (cd pkg && zip -q "../$ARCHIVE.zip" *.pdf LICENSE)
 
       - name: Test and package (Linux)
         if: runner.os == 'Linux'
         run: |
           dist/TG-hunter/TG-hunter --cli tools --help | grep -q rename
-          cp docs/*.docx LICENSE dist/TG-hunter/
+          cp docs/*.pdf LICENSE dist/TG-hunter/
           tar -C dist -czf "$ARCHIVE.tar.gz" TG-hunter
 
       - uses: actions/upload-artifact@v4
@@ -114,6 +114,6 @@ jobs:
         with:
           files: |
             artifacts/*
-            docs/*.docx
+            docs/*.pdf
             LICENSE
           generate_release_notes: true
