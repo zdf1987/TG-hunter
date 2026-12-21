@@ -25,16 +25,39 @@ def is_library(folder):
         return False
 
 
+def same_path_key(path):
+    """Key that is equal for the same folder written differently (relative, symlinks, / or \\, case on Windows)."""
+    return os.path.normcase(os.path.realpath(os.path.abspath(path)))
+
+
+def _content_key(folder):
+    """Same library copied to another folder: same source, version, count and 16S.fna size."""
+    try:
+        m = manifest(folder)
+        return (m.get("source"), m.get("version"), m.get("count"),
+                os.path.getsize(os.path.join(folder, "16S.fna")))
+    except Exception:
+        return None
+
+
 def find_libraries(*folders):
-    """Library folders in these folders (and the folders themselves)."""
-    out = []
+    """Library folders in these folders (and the folders themselves); each library once, even when a folder is
+    given twice in different spellings or holds a copy of a library already found (the first one is kept)."""
+    out, seen, contents = [], set(), set()
     for base in folders:
         if not base or not os.path.isdir(base):
             continue
         cands = [base] + [os.path.join(base, d) for d in sorted(os.listdir(base))]
         for c in cands:
-            if os.path.isdir(c) and is_library(c) and c not in out:
-                out.append(c)
+            if not (os.path.isdir(c) and is_library(c)):
+                continue
+            k, ck = same_path_key(c), _content_key(c)
+            if k in seen or (ck and ck in contents):
+                continue
+            seen.add(k)
+            if ck:
+                contents.add(ck)
+            out.append(os.path.normpath(os.path.abspath(c)))
     return out
 
 

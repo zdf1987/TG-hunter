@@ -467,6 +467,7 @@ TEXT = {
     "id_no_lib": ("No 16S library found yet: build one with 'Build / update…'.",
                   "还没有 16S 库：请用“构建 / 更新…”建库。"),
     "id_build_lib": ("Build / update…", "构建 / 更新…"),
+    "id_lib_known": ("The libraries of this folder are already in the list.", "这个文件夹里的库已经在列表中了。"),
     "bl_title": ("Build or update a 16S library", "构建或更新 16S 库"),
     "bl_gtdb": ("GTDB: one 16S per GTDB species (recommended)", "GTDB：每个 GTDB 种一条 16S（推荐）"),
     "bl_gtdb_tip": ("Builds the local GTDB index first if there is none (~330 MB download), then downloads the 16S "
@@ -3296,7 +3297,8 @@ class IdentTab(BaseTab):
             it.setData(Qt.ItemDataRole.UserRole, lib)
             it.setToolTip("%s\n%s sequences, built %s" % (lib, "{:,}".format(m.get("count", 0)), m.get("date", "")))
             it.setFlags(it.flags() | Qt.ItemFlag.ItemIsUserCheckable)
-            it.setCheckState(Qt.CheckState.Checked if checked is None or lib in checked else Qt.CheckState.Unchecked)
+            on = checked is None or ssu16s.same_path_key(lib) in {ssu16s.same_path_key(x) for x in checked}
+            it.setCheckState(Qt.CheckState.Checked if on else Qt.CheckState.Unchecked)
             self.libs.addItem(it)
         if not self.libs.count():
             it = QListWidgetItem(tr("id_no_lib").split("\n")[0])
@@ -3344,8 +3346,13 @@ class IdentTab(BaseTab):
             QMessageBox.warning(self, "TG-hunter", tr("id_no_lib"))
             return
         extra = json.loads(self.settings.value("ident/extra_libs", "[]") or "[]")
-        if p not in extra:
-            extra.append(p)
+        before = {ssu16s.same_path_key(x) for x in self.library_folders()}
+        new = [x for x in ssu16s.find_libraries(p) if ssu16s.same_path_key(x) not in before]
+        if not new:
+            QMessageBox.information(self, "TG-hunter", tr("id_lib_known"))
+            return
+        if ssu16s.same_path_key(p) not in {ssu16s.same_path_key(x) for x in extra}:
+            extra.append(os.path.normpath(p))
         self.settings.setValue("ident/extra_libs", json.dumps(extra))
         self.save_settings()
         self.fill_libraries()
