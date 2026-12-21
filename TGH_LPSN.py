@@ -25,7 +25,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
-from lib.common import RANKS, VERSION, BUILD, log, saved_password, db_dir, migrate_layout  # noqa: E402
+from lib.common import RANKS, VERSION, BUILD, interactive, log, saved_password, db_dir, migrate_layout  # noqa: E402,E501
 from lib import lpsn_core as core                               # noqa: E402
 from lib.lpsn_csv import LpsnCsv                                # noqa: E402
 from lib import lpsn_download                                   # noqa: E402
@@ -53,7 +53,7 @@ def credentials(args):
         user, pw = lines[0], lines[1] if len(lines) > 1 else pw
     if user and not pw:
         pw = saved_password(user)          # saved with 'remember the password' in the GUI
-    if user and not pw and sys.stdin.isatty():
+    if user and not pw and interactive():
         pw = getpass.getpass("LPSN password for %s: " % user)
     return user, pw
 

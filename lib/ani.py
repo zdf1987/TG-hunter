@@ -13,6 +13,8 @@ import gzip
 import os
 import shutil
 import subprocess
+
+from .common import NO_WINDOW
 import tempfile
 
 WIN, STEP, MIN_LEN, MIN_ID, MIN_HITS, CORR = 1000, 200, 700, 70.0, 50, 0.8621
@@ -61,7 +63,7 @@ class Genome:
         self.fa = os.path.join(self.dir, "frag.fa")
         self.n = fragments(path, self.fa)
         subprocess.run([_tool("makeblastdb", blast_bin), "-in", self.fa, "-dbtype", "nucl"],
-                       stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, check=True)
+                       stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, check=True, **NO_WINDOW)
 
 
 def _tool(name, blast_bin=None):
@@ -78,7 +80,7 @@ def _tool(name, blast_bin=None):
 def _blast(q, s, threads, blast_bin):
     out = subprocess.run([_tool("blastn", blast_bin), "-db", s.fa, "-query", q.fa, "-dust", "no",
                           "-max_target_seqs", "1", "-num_threads", str(threads), "-outfmt", "6"],
-                         stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, check=True).stdout
+                         stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, check=True, **NO_WINDOW).stdout
     best = {}
     for line in out.splitlines():
         r = line.split("\t")

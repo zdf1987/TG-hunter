@@ -71,7 +71,8 @@ def _cli():
 _cli()
 
 from PySide6.QtCore import Qt, QObject, Signal, QTimer, QUrl, QSettings            # noqa: E402
-from PySide6.QtGui import QFont, QFontDatabase, QTextCursor, QDesktopServices, QColor, QBrush, QKeySequence, QShortcut  # noqa: E402
+from PySide6.QtGui import (QFont, QFontDatabase, QTextCursor, QDesktopServices, QColor, QBrush, QKeySequence,  # noqa: E402
+                           QShortcut, QIcon)
 from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QTabWidget, QVBoxLayout, QHBoxLayout,  # noqa: E402
                                QGridLayout, QGroupBox, QLabel, QLineEdit, QPushButton, QComboBox, QCheckBox,
                                QRadioButton, QButtonGroup, QDoubleSpinBox, QSpinBox, QPlainTextEdit, QFileDialog,
@@ -463,9 +464,26 @@ TEXT = {
     "id_no_genomes": ("No genome checked yet (round 2 records them here).", "还没有检查过的基因组（第二轮会记录在这里）。"),
     "id_libs": ("16S libraries:", "16S 库："), "id_add_lib": ("Add folder…", "添加文件夹…"),
     "id_desc": ("Description…", "描述…"),
-    "id_no_lib": ("No 16S library found. Build one in a terminal:\n  python3 TGH_Build16S.py gtdb\n"
-                  "  python3 TGH_Build16S.py ncbi",
-                  "没有找到 16S 库。请在终端中建库：\n  python3 TGH_Build16S.py gtdb\n  python3 TGH_Build16S.py ncbi"),
+    "id_no_lib": ("No 16S library found yet: build one with 'Build / update…'.",
+                  "还没有 16S 库：请用“构建 / 更新…”建库。"),
+    "id_build_lib": ("Build / update…", "构建 / 更新…"),
+    "bl_title": ("Build or update a 16S library", "构建或更新 16S 库"),
+    "bl_gtdb": ("GTDB: one 16S per GTDB species (recommended)", "GTDB：每个 GTDB 种一条 16S（推荐）"),
+    "bl_gtdb_tip": ("Builds the local GTDB index first if there is none (~330 MB download), then downloads the 16S "
+                    "file of the same release (~1.5 GB unpacked, deleted afterwards). Run again after a new GTDB "
+                    "release.",
+                    "如果还没有本地 GTDB 索引，会先建索引（下载约 330 MB），再下载同一版本的 16S 文件（解压后约 1.5 GB，"
+                    "建库后删除）。GTDB 发布新版本后再运行一次即可更新。"),
+    "bl_ncbi": ("NCBI: 16S of type material (RefSeq)", "NCBI：模式材料的 16S（RefSeq）"),
+    "bl_ncbi_tip": ("RefSeq 16S rRNA sequences of type material of Bacteria and Archaea (small download).",
+                    "细菌和古菌模式材料的 RefSeq 16S rRNA 序列（下载量小）。"),
+    "bl_custom": ("My own 16S sequences (FASTA)", "自己的 16S 序列（FASTA）"),
+    "bl_ltp": ("LTPlus release (FASTA + table)", "LTPlus 版本（FASTA + 表格）"),
+    "bl_files": ("FASTA files:", "FASTA 文件："), "bl_name": ("Library name:", "库名称："),
+    "bl_type_all": ("All sequences are type strains", "全部序列均为模式菌株"),
+    "bl_fasta": ("LTPlus FASTA:", "LTPlus FASTA："), "bl_csv": ("LTPlus table:", "LTPlus 表格："),
+    "bl_mirror": ("GTDB server:", "GTDB 服务器："), "bl_build": ("Build", "构建"),
+    "bl_need": ("Choose the input files first.", "请先选择输入文件。"),
     "id_blast": ("BLAST+ folder:", "BLAST+ 文件夹："),
     "id_blast_ph": ("(empty: found in PATH)", "（留空：在 PATH 中查找）"),
     "id_round2_opts": ("Round 2 options", "第二轮选项"),
@@ -542,10 +560,13 @@ TEXT = {
                       "库（如尚未并入）。"),
     "h_id_new": ("NCBI genomes checked in step 2 that were not in the local GTDB release. Choose a batch and 'Open…' for the list (filter, sort, save, export).\n'Remove genomes now in GTDB': after a GTDB update, marks those now included and removes their 16S from the library NCBI_new_genomes.",
                  '第 2 步检查过、当时不在本地 GTDB 版本中的 NCBI 基因组。选择批次后点“打开…”查看列表（可筛选、排序、另存、导出）。\n“去除已进入 GTDB 的基因组”：GTDB 更新后标记已被收录的基因组，并把它们的 16S 从 NCBI_new_genomes 库中删除。'),
-    "h_id_libs": ("16S libraries built with TGH_Build16S.py (folders in data/databases/16S, or added folders). Tick at "
-                  "least one; 'Description…' shows what a library contains.",
-                  "用 TGH_Build16S.py 建好的 16S 库（data/databases/16S 中的文件夹，或添加的文件夹）。至少勾选一个；"
-                  "'描述…'显示库的内容。"),
+    "h_id_libs": ("16S libraries (folders in data/databases/16S, or added folders). Tick at least one.\n"
+                  "'Build / update…' makes them: GTDB (one 16S per GTDB species; builds the GTDB index first if "
+                  "needed), NCBI type material, your own FASTA files or an LTPlus release. Recommended: GTDB + NCBI.\n"
+                  "'Description…' shows what a library contains.",
+                  "16S 库（data/databases/16S 中的文件夹，或添加的文件夹）。至少勾选一个。\n"
+                  "“构建 / 更新…”用于建库：GTDB（每个 GTDB 种一条 16S；如需要会先建 GTDB 索引）、NCBI 模式材料、自己的 "
+                  "FASTA 文件或 LTPlus 版本。推荐 GTDB + NCBI。\n'描述…'显示库的内容。"),
     "h_id_blast": ("Folder of the BLAST+ programs (blastn, makeblastdb). Empty: they are searched in PATH.",
                    "BLAST+ 程序（blastn、makeblastdb）所在的文件夹。留空则在 PATH 中查找。"),
     "h_id_round2": ("Uses the analysis selected under Results. Searches NCBI genomes of the same taxon that are not in GTDB and compares their 16S with the inputs.\nScope by identity to the closest named species: ≥ 99.8 % species, 98.65–99.8 % genus, 94.5–98.65 % family ('strict': one rank higher); below 94.5 % you are asked.\nGenomes are never downloaded twice; 'Keep downloaded genomes' also keeps the files.\nBLAST+ folder: empty = search PATH.",
@@ -698,6 +719,18 @@ TEXT = {
     "co_lpsn_ts_correct": ("Correct", "正确名称"),
     "co_lpsn_ts_not_valid": ("Not validly published", "未合格发表"),
     "co_lpsn_ts_other": ("Others", "其他"),
+    "co_primary": ("Classification followed:", "依据的分类系统："),
+    "co_primary_gtdb": ("GTDB (genomes in their GTDB species)", "GTDB（基因组归入其 GTDB 种）"),
+    "co_primary_lpsn": ("LPSN (names with standing; synonyms as own species)", "LPSN（合格名称；同义名作为独立的种）"),
+    "co_primary_tip": ("Which system decides the species of the table. Species names come first from this system; "
+                       "where it has none, the other system fills in.\nGTDB: each genome stands in the species of its "
+                       "GTDB cluster.\nLPSN: each LPSN name, synonyms included (in their own genus), gets the genome "
+                       "of its type strain - the same genome may stand under a synonym and under the correct name; "
+                       "other genomes go to the nearest species by their GTDB cluster.",
+                       "决定表中物种的分类系统。物种名称优先取自该系统，没有的再由另一系统补充。\n"
+                       "GTDB：每个基因组归入其 GTDB 种。\n"
+                       "LPSN：每个 LPSN 名称（包括同义名，位于其原属下）都列出其模式菌株的基因组，同一基因组可同时出现在"
+                       "同义名和正确名称下；其他基因组按其 GTDB 种就近归入。"),
     "co_type_lookup": ("Look up missing type-strain genomes in NCBI", "在 NCBI 中查找缺失的模式菌株基因组"),
     "co_type_lookup_tip": ("Type strains (LPSN / SeqCode) that no source file gives a genome for are looked up in NCBI "
                            "(needs network; results kept 30 days). Untick to merge without network.",
@@ -853,6 +886,7 @@ def child_env(env=None):
                 env.pop(var, None)
     env["PYTHONUNBUFFERED"] = "1"
     env["PYTHONIOENCODING"] = "utf-8"
+    env["TGH_NONINTERACTIVE"] = "1"     # scripts never wait for a typed answer; the GUI asks in dialogs
     return env
 
 
@@ -865,6 +899,109 @@ def open_url(url):
         except OSError:
             pass
     QDesktopServices.openUrl(QUrl(url))
+
+
+class BuildLibraryDialog(QDialog):
+    """Choose what 16S library to build; self.args = TGH_Build16S.py arguments (after --datadir)."""
+
+    def __init__(self, parent):
+        super().__init__(parent)
+        self.setWindowTitle(tr("bl_title"))
+        self.args = None
+        lay = QVBoxLayout(self)
+        self.kind = {}
+        grp = QButtonGroup(self)
+        for k in ("gtdb", "ncbi", "custom", "ltp"):
+            rb = QRadioButton(tr("bl_" + k))
+            if k in ("gtdb", "ncbi"):
+                rb.setToolTip(tr("bl_%s_tip" % k))
+            grp.addButton(rb)
+            self.kind[k] = rb
+            lay.addWidget(rb)
+            if k == "gtdb":
+                h = QHBoxLayout()
+                h.addSpacing(24)
+                h.addWidget(QLabel(tr("bl_mirror")))
+                self.mirror = QComboBox()
+                self.mirror.addItem("au (University of Queensland)", "au")
+                self.mirror.addItem("dk (Aalborg University)", "dk")
+                h.addWidget(self.mirror)
+                h.addStretch(1)
+                lay.addLayout(h)
+            elif k == "custom":
+                g = QGridLayout()
+                g.setColumnMinimumWidth(0, 24)
+                self.files = QLineEdit()
+                self.files.setPlaceholderText("a.fasta; b.fna.gz")
+                bf = QPushButton("…")
+                bf.clicked.connect(self.pick_fasta)
+                self.name = QLineEdit()
+                self.type_all = QCheckBox(tr("bl_type_all"))
+                g.addWidget(QLabel(tr("bl_files")), 0, 1)
+                g.addWidget(self.files, 0, 2)
+                g.addWidget(bf, 0, 3)
+                g.addWidget(QLabel(tr("bl_name")), 1, 1)
+                g.addWidget(self.name, 1, 2)
+                g.addWidget(self.type_all, 2, 2)
+                lay.addLayout(g)
+            elif k == "ltp":
+                g = QGridLayout()
+                g.setColumnMinimumWidth(0, 24)
+                self.ltp_fa, self.ltp_csv = QLineEdit(), QLineEdit()
+                for i, (lab, ed, filt) in enumerate((("bl_fasta", self.ltp_fa, "FASTA (*.fasta *.fa *.fna *.gz);;*"),
+                                                     ("bl_csv", self.ltp_csv, "CSV (*.csv *.tsv);;*"))):
+                    b = QPushButton("…")
+                    b.clicked.connect(lambda _=False, e=ed, f=filt: self.pick_one(e, f))
+                    g.addWidget(QLabel(tr(lab)), i, 1)
+                    g.addWidget(ed, i, 2)
+                    g.addWidget(b, i, 3)
+                lay.addLayout(g)
+        self.kind["gtdb"].setChecked(True)
+        bb = QHBoxLayout()
+        bb.addStretch(1)
+        ok = QPushButton(tr("bl_build"))
+        ok.setDefault(True)
+        ok.clicked.connect(self.accept_args)
+        cancel = QPushButton(tr("cancel"))
+        cancel.clicked.connect(self.reject)
+        bb.addWidget(ok)
+        bb.addWidget(cancel)
+        lay.addLayout(bb)
+        self.resize(560, self.sizeHint().height())
+
+    def pick_fasta(self):
+        fs, _ = QFileDialog.getOpenFileNames(self, "", "", "FASTA (*.fasta *.fa *.fna *.fas *.gz);;*")
+        if fs:
+            self.files.setText("; ".join(fs))
+            if not self.name.text():
+                self.name.setText(os.path.splitext(os.path.basename(fs[0]))[0].replace(".fasta", "").replace(".fna", ""))
+
+    def pick_one(self, edit, filt):
+        f, _ = QFileDialog.getOpenFileName(self, "", "", filt)
+        if f:
+            edit.setText(f)
+
+    def accept_args(self):
+        if self.kind["gtdb"].isChecked():
+            self.args = ["gtdb", "--mirror", self.mirror.currentData()]
+        elif self.kind["ncbi"].isChecked():
+            self.args = ["ncbi"]
+        elif self.kind["custom"].isChecked():
+            fs = [x.strip() for x in self.files.text().split(";") if x.strip()]
+            if not fs:
+                QMessageBox.warning(self, "TG-hunter", tr("bl_need"))
+                return
+            self.args = ["custom"] + [a for f in fs for a in ("-i", f)]
+            if self.name.text().strip():
+                self.args += ["--name", self.name.text().strip()]
+            if self.type_all.isChecked():
+                self.args.append("--type-all")
+        else:
+            if not (self.ltp_fa.text().strip() and self.ltp_csv.text().strip()):
+                QMessageBox.warning(self, "TG-hunter", tr("bl_need"))
+                return
+            self.args = ["ltp", "--fasta", self.ltp_fa.text().strip(), "--csv", self.ltp_csv.text().strip()]
+        self.accept()
 
 
 def script_cmd(module, script):
@@ -2987,6 +3124,9 @@ class IdentTab(BaseTab):
         b3.clicked.connect(self.add_library)
         b4 = QPushButton(tr("id_desc"))
         b4.clicked.connect(self.show_description)
+        self.btn_build_lib = QPushButton(tr("id_build_lib"))
+        self.btn_build_lib.clicked.connect(self.build_library)
+        lb.addWidget(self.btn_build_lib)
         lb.addWidget(b3)
         lb.addWidget(b4)
         lb.addStretch(1)
@@ -3168,6 +3308,26 @@ class IdentTab(BaseTab):
                 out.append(it.data(Qt.ItemDataRole.UserRole))
         return out
 
+    def build_library(self):
+        if self.runner.running():
+            QMessageBox.information(self, "TG-hunter", tr("running"))
+            return
+        dlg = BuildLibraryDialog(self)
+        if dlg.exec() != QDialog.DialogCode.Accepted or not dlg.args:
+            return
+        args = ["--datadir", self.datadir_path()]
+        if self.blast.text():
+            args += ["--blast-bin", self.blast.text()]
+        args += dlg.args
+        self._next = "build16s"
+        argv = script_cmd("build16s", "TGH_Build16S.py") + args
+        self._shown = "python3 TGH_Build16S.py " + " ".join(quote(a) for a in args)
+        for b in self.busy_buttons():
+            b.setEnabled(False)
+        self.btn_stop.setEnabled(True)
+        self.timer.start()
+        self.runner.start(argv, child_env(), self._shown)
+
     def add_library(self):
         p = QFileDialog.getExistingDirectory(self, "", self.datadir_path())
         if not p:
@@ -3260,6 +3420,9 @@ class IdentTab(BaseTab):
 
     def after_run(self):
         step, self._next = self._next, None
+        if step == "build16s":
+            self.fill_libraries()
+            return
         new = [d for d in nearest.list_analyses(self.datadir_path()) if os.path.basename(d) not in self._before] \
             if hasattr(self, "_before") else []
         if step == "round1" and new:
@@ -3750,6 +3913,17 @@ class CollectTab(BaseTab):
         self.type_lookup.toggled.connect(lambda on: self.settings.setValue("collect/type_lookup",
                                                                            "true" if on else "false"))
         mv.addWidget(self.type_lookup)
+        pr = QHBoxLayout()
+        pr.addWidget(QLabel(tr("co_primary")))
+        self.primary = QComboBox()
+        self.primary.addItem(tr("co_primary_gtdb"), "gtdb")
+        self.primary.addItem(tr("co_primary_lpsn"), "lpsn")
+        self.primary.setToolTip(tr("co_primary_tip"))
+        self.primary.setCurrentIndex(max(0, self.primary.findData(settings.value("collect/primary", "gtdb"))))
+        self.primary.currentIndexChanged.connect(
+            lambda _i: self.settings.setValue("collect/primary", self.primary.currentData()))
+        pr.addWidget(self.primary, 1)
+        mv.addLayout(pr)
         m = QHBoxLayout()
         m.addStretch(1)
         self.btn_fetch = QPushButton(tr("co_merge"))
@@ -4049,6 +4223,7 @@ class CollectTab(BaseTab):
         args = ["--datadir", self.datadir_path(), "merge"] + self.file_args()
         if not self.type_lookup.isChecked():
             args.append("--no-type-lookup")
+        args += ["--primary", self.primary.currentData()]
         blast = self.settings.value("ident/blast", "")
         if blast:
             args += ["--blast-bin", blast]
@@ -5650,6 +5825,15 @@ def main():
     global LANG
     app = QApplication(sys.argv)
     app.setApplicationName("TG-hunter")
+    icon = os.path.join(getattr(sys, "_MEIPASS", HERE), "lib", "icon.png")
+    if os.path.exists(icon):
+        app.setWindowIcon(QIcon(icon))
+    if IS_WIN:                     # own taskbar entry and icon instead of the Python one
+        try:
+            import ctypes
+            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("TG-hunter.TG-hunter")
+        except Exception:
+            pass
     app.setStyleSheet(STYLE)
     settings = QSettings("TG-hunter", "TG-hunter")
     try:

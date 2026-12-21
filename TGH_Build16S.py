@@ -3,6 +3,7 @@
 (Command line only; the GUI only selects libraries. Needs BLAST+ (makeblastdb) for the BLAST database.)
 
 gtdb:  one 16S sequence per GTDB species, from ssu_all of the GTDB release of the local GTDB index
+       (the index is built first if there is none)
        (run TGH_GTDB.py local first). The representative genome's longest 16S is used if it is at least
        --full-length (1200 bp); otherwise the longest 16S of another genome of the species is used (genomes
        with a sequence >= --full-length first, then type strain, quality = completeness - 5 x contamination,
@@ -95,8 +96,16 @@ def download_ssu_all(version, folder, mirror):
 def build_gtdb(args):
     index = args.gtdb_index or os.path.join(db_dir(args.datadir, "GTDB"), "gtdb.sqlite")
     if not os.path.exists(index):
-        log("ERROR: no local GTDB index (%s); run: TGH_GTDB.py local" % index)
-        return 1
+        if args.gtdb_index:
+            log("ERROR: GTDB index not found: %s" % index)
+            return 1
+        # first build: make the local GTDB index (metadata of the latest release, ~330 MB download) in one go
+        log("No local GTDB index yet: building it first (TGH_GTDB.py local) ...")
+        import TGH_GTDB
+        rc = TGH_GTDB.main(["--datadir", args.datadir, "local", "--mirror", args.mirror])
+        if rc or not os.path.exists(index):
+            log("ERROR: the local GTDB index could not be built")
+            return rc or 1
     con = sqlite3.connect(index)
     version = (con.execute("SELECT value FROM info WHERE key='version'").fetchone() or ["?"])[0]
     log("GTDB release %s (local index %s)" % (version, index))

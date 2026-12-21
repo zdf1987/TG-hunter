@@ -10,7 +10,7 @@ import urllib.parse
 import urllib.request
 
 VERSION = "1.0"
-BUILD = "2026-12-18 23:40"
+BUILD = "2026-12-21 13:30"
 USER_AGENT = "TG-hunter/%s (type-strain genome collector; +https://github.com/zdf1987)" % VERSION
 
 # LPSN categories from top to bottom. RANKS are the ones TG-hunter shows and offers; the others
@@ -62,6 +62,39 @@ def guess_rank(text):
         if w.endswith(suffix):
             return rank
     return None
+
+
+# child processes (BLAST ...) get no console window of their own on Windows
+NO_WINDOW = {"creationflags": 0x08000000} if os.name == "nt" else {}
+
+
+def interactive():
+    """True only when a person can answer a question on the terminal. Started from the GUI (TGH_NONINTERACTIVE)
+    or with stdin redirected it is False; on Windows the NUL device counts as a terminal for isatty()."""
+    if os.environ.get("TGH_NONINTERACTIVE"):
+        return False
+    try:
+        if sys.stdin is None or not sys.stdin.isatty():
+            return False
+        if os.name == "nt":
+            import msvcrt
+            import ctypes
+            mode = ctypes.c_uint32()
+            return bool(ctypes.windll.kernel32.GetConsoleMode(msvcrt.get_osfhandle(sys.stdin.fileno()),
+                                                              ctypes.byref(mode)))
+        return True
+    except (OSError, ValueError, AttributeError):
+        return False
+
+
+def ask(prompt):
+    """Answer typed on the terminal ('' when nobody can answer)."""
+    if not interactive():
+        return ""
+    try:
+        return input(prompt)
+    except (EOFError, OSError, KeyboardInterrupt):
+        return ""
 
 
 def log(msg, end="\n"):

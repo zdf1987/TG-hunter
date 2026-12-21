@@ -12,7 +12,7 @@ import re
 import shutil
 import subprocess
 
-from .common import read_json, write_json
+from .common import NO_WINDOW, read_json, write_json
 
 FORMAT = "TG-hunter 16S library"
 INDEX_COLS = ["id", "genome", "species", "type", "length", "source", "reason", "strain", "taxonomy"]
@@ -119,7 +119,7 @@ def write_library(folder, records, source, version, params, report=None, blast_b
         progress("makeblastdb ...")
         r = subprocess.run([mk, "-in", fna, "-dbtype", "nucl", "-out", os.path.join(folder, "16S"),
                             "-title", "TG-hunter 16S %s %s" % (source, version), "-parse_seqids"],
-                           capture_output=True, text=True)
+                           capture_output=True, text=True, **NO_WINDOW)
         blast = r.returncode == 0
         if not blast:
             progress("makeblastdb failed: %s" % (r.stderr or r.stdout)[-500:])

@@ -16,7 +16,7 @@ import subprocess
 import tempfile
 import time
 
-from .common import db_dir, res_dir, log, write_json, read_json
+from .common import NO_WINDOW, db_dir, res_dir, log, write_json, read_json
 from . import ssu16s
 
 GENOME_MIN = 500000            # FASTA with more bases is a genome
@@ -262,7 +262,7 @@ def need_tool(name, blast_bin=None):
 
 
 def run(cmd):
-    r = subprocess.run(cmd, capture_output=True, text=True)
+    r = subprocess.run(cmd, capture_output=True, text=True, **NO_WINDOW)
     if r.returncode != 0:
         raise RuntimeError("%s failed: %s" % (os.path.basename(cmd[0]), (r.stderr or r.stdout)[-800:]))
     return r.stdout
@@ -1699,7 +1699,8 @@ def related_taxa(an, distant=None):
     r2 = {tuple(r["members"]): r for r in (an.state.get("round2") or {}).get("results", [])}
     for res in out:
         r = r2.get(tuple(res["members"]))
-        res["ncbi_genomes"] = [x["accession"] for x in (r or {}).get("genomes", []) if x.get("identity")]
+        res["ncbi_genomes"] = [x["accession"] for x in (r or {}).get("genomes", [])
+                               if x.get("identity") or (x.get("16S_status") or "").lower().startswith("no 16s")]
     return out
 
 

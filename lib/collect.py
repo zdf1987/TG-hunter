@@ -17,6 +17,16 @@ from . import nearest
 SOURCES = ("GTDB", "LPSN", "SeqCode", "NCBI")
 SOURCE_HEADERS = {"GTDB": "GTDB", "LPSN": "LPSN", "SeqCode": "SeqCode", "NCBI": "NCBI new genomes"}
 TAXON_PRIORITY = ("LPSN", "SeqCode", "GTDB", "NCBI")
+PRIMARY = ("GTDB", "LPSN")          # classification the merged table follows (names and placement of species)
+
+
+def name_priority(primary):
+    """Source order for species names and placement: the primary classification first, the others fill gaps."""
+    return ("GTDB", "LPSN", "SeqCode", "NCBI") if (primary or "GTDB").upper() == "GTDB" else TAXON_PRIORITY
+
+
+def _is_synonym(r):
+    return r["source"] == "LPSN" and "synonym" in (r["values"].get("taxonomic_status") or "").lower()
 GENOME_PRIORITY = ("NCBI", "GTDB", "SeqCode")
 LINEAGE_RANKS = ["domain", "phylum", "class", "order", "family", "genus"]
 ROW_RANKS = [r for r in SORT_RANKS if r not in ("kingdom",)]       # rank range of the rows
@@ -98,6 +108,7 @@ def group_files(datadir, groups):
     for g in groups:
         an = nearest.Analysis.load(g["analysis"])
         key = ", ".join(g["members"])
+        ncbi_accs = []
         for (inputs, db), row in sorted(nearest.latest_pushes(an).items()):
             if inputs != key:
                 continue
@@ -113,10 +124,15 @@ def group_files(datadir, groups):
                 seen[p] = f
                 files.append(f)
             elif db.startswith("NCBI") and row.get("result") and row.get("status") == "listed":
-                p = "ncbi:%s|%s" % (g["analysis"], key)
-                files.append({"path": p, "source": "NCBI", "inputs": [g["label"]], "exists": True, "kind": "ncbi",
-                              "label": "NCBI new genomes: %s (%d)" % (g["label"], len(row["result"].split(","))),
-                              "accessions": row["result"].split(",")})
+                ncbi_accs += [a for a in row["result"].split(",") if a and a not in ncbi_accs]
+        # new NCBI genomes of step 2: those compared by 16S and those without a 16S (placed by ANI later)
+        for a in round2_genomes(an, g["members"]):
+            if a not in ncbi_accs:
+                ncbi_accs.append(a)
+        if ncbi_accs:
+            files.append({"path": "ncbi:%s|%s" % (g["analysis"], key), "source": "NCBI", "inputs": [g["label"]],
+                          "exists": True, "kind": "ncbi", "accessions": ncbi_accs,
+                          "label": "NCBI new genomes: %s (%d)" % (g["label"], len(ncbi_accs))})
         rows = [r for r in read_ani(os.path.join(an.folder, an.state.get("ani_file") or "-"))
                 if r["input"] in g["members"]]
         if rows:
@@ -125,6 +141,19 @@ def group_files(datadir, groups):
                           "members": g["members"], "label": "ANI: %s (%d genomes)" % (
                               g["label"], len({r["accession"] for r in rows}))})
     return files
+
+
+def round2_genomes(an, members):
+    """Accessions of the new NCBI genomes of step 2 for this input group: with a 16S identity, or without any 16S
+    (these can only be placed by ANI)."""
+    out = []
+    for r in (an.state.get("round2") or {}).get("results", []):
+        if list(r.get("members") or []) != list(members):
+            continue
+        for x in r.get("genomes", []):
+            if x.get("identity") or (x.get("16S_status") or "").lower().startswith("no 16s"):
+                out.append(x["accession"])
+    return out
 
 
 def guess_source(path):
@@ -509,14 +538,35 @@ def _pick(values, priority, kind=None):
     return first, (dict(got) if differ else None)
 
 
-def integrate(records):
-    """-> (taxa, genomes): entities with merged records."""
+def integrate(records, primary="GTDB"):
+    """-> (taxa, genomes): entities with merged records.
+    primary GTDB: a genome belongs to the species of its GTDB cluster. primary LPSN: every LPSN name (synonyms
+    included, each as a species of its own genus) gets the genomes of its type strain - the same genome may then
+    stand under a synonym and under the correct name -, the other genomes go to the species of their GTDB cluster
+    (joined with the LPSN species by name or type strain)."""
+    lpsn_first = (primary or "GTDB").upper() == "LPSN"
     taxa_recs = [r for r in records if r["rank"] != "genome"]
     uf = UF()
     by_name = {}
+    correct_of = {}            # LPSN mode: synonym name -> index of the record of its correct name
+    if lpsn_first:
+        lp = {norm_name(r["name"]): i for i, r in enumerate(taxa_recs)
+              if r["source"] == "LPSN" and r["rank"] == "species" and not _is_synonym(r)}
+        for r in taxa_recs:
+            if _is_synonym(r) and r["rank"] == "species" and norm_name(r["values"].get("correct_name")) in lp:
+                correct_of[norm_name(r["name"])] = lp[norm_name(r["values"].get("correct_name"))]
     for i, r in enumerate(taxa_recs):
         uf.find(i)
-        by_name.setdefault((r["rank"], norm_name(r["name"])), []).append(i)
+    for i, r in enumerate(taxa_recs):
+        k = (r["rank"], norm_name(r["name"]))
+        if lpsn_first and r["rank"] == "species" and k[1] in correct_of:
+            # a synonym is a species of its own; other sources using that name belong to the correct name
+            if _is_synonym(r):
+                k = ("synonym",) + k
+            else:
+                uf.union(i, correct_of[k[1]])
+                continue
+        by_name.setdefault(k, []).append(i)
     for idx in by_name.values():
         for j in idx[1:]:
             uf.union(idx[0], j)
@@ -616,9 +666,37 @@ def integrate(records):
     for r in genome_recs:
         k = acc_key(r["values"].get("accession") or r["values"].get("genome_accession") or r["name"]) or r["name"]
         gu.setdefault(k, []).append(r)
+    # LPSN mode: LPSN species (synonyms included) that have this genome's strain as type strain
+    lpsn_ts = {}
+    if lpsn_first:
+        for key, e in taxa.items():
+            if e["rank"] != "species":
+                continue
+            for r in e["records"]:
+                if r["source"] != "LPSN":
+                    continue
+                genus = norm_name(r["name"]).split(" ")[0]
+                for kind, x in strain_keys(r["values"].get("type_strains")):
+                    kk = x if kind == "cc" else genus + "|" + x
+                    if key not in lpsn_ts.get(kk, []):
+                        lpsn_ts.setdefault(kk, []).append(key)
     genomes = []
     for k, recs in gu.items():
         g = {"key": k, "records": recs, "taxon": None}
+        if lpsn_first:
+            genera = {norm_name(x).split(" ")[0] for r in recs for x in
+                      (r["lineage"].get("species"), r["values"].get("organism"), r["values"].get("ncbi_name"))
+                      if x} | {re.sub(r"_[a-z]+$", "", norm_name(r["lineage"].get("genus") or "")) for r in recs}
+            hits = []
+            for r in recs:
+                for fld in ("strain", "culture_collection"):
+                    for kind, x in strain_keys(r["values"].get(fld)):
+                        for kk in ([x] if kind == "cc" else [gn + "|" + x for gn in genera if gn]):
+                            hits += [t for t in lpsn_ts.get(kk, []) if t not in hits]
+            if hits:
+                # the entity of the correct name first (it holds the other sources), then synonyms
+                hits.sort(key=lambda t: all(_is_synonym(r) for r in taxa[t]["records"] if r["source"] == "LPSN"))
+                g["taxon"], g["also"] = hits[0], hits[1:]
         for src in ("GTDB", "SeqCode"):
             for r in recs:
                 if r["source"] == src and g["taxon"] is None:
@@ -643,7 +721,29 @@ def integrate(records):
                                                                   {}, r["file"])], "genomes": [], "unassigned": True}
             g["taxon"] = key
         taxa[g["taxon"]]["genomes"].append(g)
+        for t in g.get("also") or ():
+            taxa[t]["genomes"].append(g)
         genomes.append(g)
+    if lpsn_first:
+        # a GTDB species (no LPSN / SeqCode name of its own) whose type-strain genomes all went to ONE LPSN name is
+        # that species: its name becomes an other name there and its other genomes follow (nearest species)
+        for key, e in list(taxa.items()):
+            if e["rank"] != "species" or e.get("unassigned") or any(r["source"] != "GTDB" for r in e["records"]):
+                continue
+            names = {norm_name(r["name"]) for r in e["records"]}
+            targets = {g["taxon"] for g in genomes if g["taxon"] != key and any(
+                r["source"] == "GTDB" and norm_name(r["lineage"].get("species")) in names for r in g["records"])}
+            if len(targets) != 1:
+                continue
+            t = targets.pop()
+            taxa[t]["records"] += e["records"]
+            for g in e["genomes"]:
+                if g["taxon"] == key:
+                    g["taxon"] = t
+                g["also"] = [x for x in (g.get("also") or ()) if x != key]
+                if g not in taxa[t]["genomes"]:
+                    taxa[t]["genomes"].append(g)
+            del taxa[key]
     return taxa, genomes
 
 
@@ -919,12 +1019,13 @@ CORE = [("status", "Status", "taxon", True),
         ("gc", "GC (%)", "genome", False),
         ("assembly", "Assembly", "genome", False),
         ("publication", "Publication", "taxon", False),
-        ("links", "Links", "taxon", False),
         ("notes", "Notes", "both", True)]
 # rarely used columns: one "Others" option per source (off by default)
-OTHER_COLS = {"GTDB": [("ani_radius", "ANI radius"), ("gtdb_synonyms", "GTDB synonyms")],
-              "LPSN": [("risk_group", "Risk group"), ("record_no", "LPSN record number"), ("group", "Name group")],
-              "SeqCode": [("record_no", "Registry number"), ("number_of_23s", "23S rRNA genes"),
+OTHER_COLS = {"GTDB": [("gtdb_link", "GTDB link"), ("ani_radius", "ANI radius"), ("gtdb_synonyms", "GTDB synonyms")],
+              "LPSN": [("lpsn_link", "LPSN link"), ("ijsem_list_link", "IJSEM list link"), ("risk_group", "Risk group"),
+                       ("record_no", "LPSN record number"), ("group", "Name group")],
+              "SeqCode": [("seqcode_link", "SeqCode link"), ("register", "SeqCode register"),
+                          ("record_no", "Registry number"), ("number_of_23s", "23S rRNA genes"),
                           ("number_of_trnas", "tRNAs"), ("coding_density", "Coding density (%)"),
                           ("seq_depth", "Sequencing depth")],
               "NCBI": [("release_date", "Release date"), ("assembly_status", "Assembly status"),
@@ -957,7 +1058,7 @@ def _ancestor_map(records):
     return anc
 
 
-def _place(rank, name, recs, anc):
+def _place(rank, name, recs, anc, priority=TAXON_PRIORITY):
     """Lineage above a taxon (priority LPSN > SeqCode > GTDB > NCBI; gaps filled from the names of the higher
     taxa) and the placements of the other sources that differ."""
     votes = {}
@@ -972,14 +1073,14 @@ def _place(rank, name, recs, anc):
     lin = {}
     for hr in TREE_RANKS[:TREE_RANKS.index(rank)]:
         if hr in votes:
-            lin[hr] = _pick(votes[hr], TAXON_PRIORITY)[0]
+            lin[hr] = _pick(votes[hr], priority)[0]
     changed = True
     while changed:                       # fill gaps from the lineage of the nearest known higher taxon
         changed = False
         for hr in list(lin):
             for hh, d in anc.get((hr, norm_name(lin[hr])), {}).items():
                 if hh not in lin and TREE_RANKS.index(hh) < TREE_RANKS.index(rank):
-                    lin[hh] = _pick(d, TAXON_PRIORITY)[0]
+                    lin[hh] = _pick(d, priority)[0]
                     changed = True
     differ = []
     for hr, d in votes.items():
@@ -1103,12 +1204,14 @@ def ssu_text(seqs, grecs=None):
     return ""
 
 
-def build_tree(records, queries=(), ident=None, gen_sub=None, sp_sub=None, ani=None, ssu=None):
+def build_tree(records, queries=(), ident=None, gen_sub=None, sp_sub=None, ani=None, ssu=None, primary="GTDB"):
     """Merged table arranged like the classification: No. (1, 1.1, 1.1.1 ...), one column per rank (the name in
     the column of its rank), Sources, the columns of CORE / OTHER_COLS, 16S identity and ANI to each input.
     Information of GTDB / LPSN / SeqCode goes on a genome row only with evidence (accession / strain number);
     taxon information is on the taxon's own row. Returns header, rows, notes, column meta, row meta."""
-    taxa, genomes = integrate(records)
+    taxa, genomes = integrate(records, primary)
+    npri = name_priority(primary)
+    from .gtdb import is_placeholder
     ident, gen_sub, sp_sub, ani = ident or {}, gen_sub or {}, sp_sub or {}, ani or {}
     labels = list(dict.fromkeys(lab for lab, _ in queries))
     ani_inputs = list(dict.fromkeys(inp for inp, _ in ani))
@@ -1180,7 +1283,14 @@ def build_tree(records, queries=(), ident=None, gen_sub=None, sp_sub=None, ani=N
     for tkey, e in order:
         if e["rank"] not in TREE_RANKS:
             continue
-        name = _pick({r["source"]: r["name"] for r in e["records"]}, TAXON_PRIORITY)[0] or \
+        # name of the primary classification; a GTDB placeholder (sp012345678) only when no other name exists;
+        # among LPSN names the correct one (a synonym entity has only its own name)
+        cand = {}
+        for r in sorted(e["records"], key=_is_synonym):
+            if r["source"] == "GTDB" and e["rank"] == "species" and is_placeholder(r["name"]):
+                continue
+            cand.setdefault(r["source"], r["name"])
+        name = _pick(cand, npri if e["rank"] in ("species", "subspecies") else TAXON_PRIORITY)[0] or \
             next((r["name"] for r in e["records"]), "")
         if e.get("unassigned") and not is_binomial(name):
             w = name.replace("Candidatus ", "").replace("[", "").replace("]", "").split()
@@ -1195,7 +1305,7 @@ def build_tree(records, queries=(), ident=None, gen_sub=None, sp_sub=None, ani=N
                                             "genomes": n["entity"][1]["genomes"] + e["genomes"],
                                             "type_elsewhere": set(n["entity"][1].get("type_elsewhere") or ()) |
                                             set(e.get("type_elsewhere") or ())})
-        lin, differ = _place(e["rank"], name, e["records"], anc)
+        lin, differ = _place(e["rank"], name, e["records"], anc, npri)
         if e.get("unassigned") and "genus" not in lin and name.split()[0:1]:
             g = name.replace("Candidatus ", "").split()[0]
             if ("genus", norm_name(g)) in nodes or ("genus", norm_name(g)) in anc:
@@ -1205,10 +1315,12 @@ def build_tree(records, queries=(), ident=None, gen_sub=None, sp_sub=None, ani=N
         attach(n, lin)
         ent_node[tkey] = n
     for g in genomes:
-        n = ent_node.get(g["taxon"])
-        if n is None:
-            n = root_unclassified()
-        n["genomes"].append(g)
+        for t in [g["taxon"]] + list(g.get("also") or ()):
+            n = ent_node.get(t)
+            if n is None:
+                n = root_unclassified()
+            if g not in n["genomes"]:
+                n["genomes"].append(g)
     # ---- columns
     ranks_used = [r for r in TREE_RANKS if r == "genome" and genomes or
                   any(n["rank"] == r for n in nodes.values())]
@@ -1284,9 +1396,6 @@ def build_tree(records, queries=(), ident=None, gen_sub=None, sp_sub=None, ani=N
         li, _ = _values(recs, COMMON_MAP["pub_link"], TAXON_PRIORITY)
         pub = " ".join(x for x in (("%s %s" % (au, yr)).strip() + (":" if ti else ""), ti, li) if x)
         put(row, note, "core:publication", pub)
-        links = [x for x in (_src_values(recs, "LPSN", "lpsn_link"), _src_values(recs, "SeqCode", "seqcode_link"),
-                             _src_values(recs, "GTDB", "gtdb_link")) if x]
-        put(row, note, "core:links", " ".join(links))
         nts = []
         if n["differ"]:
             nts.append("placed differently: " + ", ".join(n["differ"]))
@@ -1502,7 +1611,7 @@ def build_tree(records, queries=(), ident=None, gen_sub=None, sp_sub=None, ani=N
     return header, rows, notes, cmeta, rmeta
 
 
-def collect(datadir, groups, files, blast_bin=None, progress=log, type_lookup=True, api_key=None):
+def collect(datadir, groups, files, blast_bin=None, progress=log, type_lookup=True, api_key=None, primary="GTDB"):
     """groups: items of list_groups(); files: selected items of group_files() + imported tables. All rows and
     columns; filters and column choices are made in the table window. Network only for type_lookup: genomes of
     type strains that no source file holds are looked up in NCBI (cached)."""
@@ -1521,7 +1630,7 @@ def collect(datadir, groups, files, blast_bin=None, progress=log, type_lookup=Tr
         except Exception as e:
             progress("WARNING: type-strain genomes not looked up: %s" % e)
     queries = input_queries(groups)
-    taxa, genomes = integrate(records)
+    taxa, genomes = integrate(records, primary)
     ident, gen_sub, sp_sub = {}, {}, {}
     if queries:
         try:
@@ -1542,7 +1651,8 @@ def collect(datadir, groups, files, blast_bin=None, progress=log, type_lookup=Tr
     except Exception as e:
         progress("WARNING: 16S locations not available: %s" % e)
         ssu = None
-    header, rows, notes, cmeta, rmeta = build_tree(records, queries, ident, gen_sub, sp_sub, ani, ssu)
+    header, rows, notes, cmeta, rmeta = build_tree(records, queries, ident, gen_sub, sp_sub, ani, ssu,
+                                                   primary)
     n_g = sum(1 for m in rmeta if m.get("genome"))
     n_u = sum(1 for m in rmeta if m["rank"] == "unclassified")
     progress("%d rows: %d genomes, %d taxa%s" % (len(rows), n_g, sum(1 for m in rmeta if m["rank"] != "genome"),

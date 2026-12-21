@@ -29,6 +29,7 @@ a = Analysis(
     [os.path.join(ROOT, "TGH_GUI.py")],
     pathex=[ROOT],
     hiddenimports=hidden,
+    datas=[(os.path.join(ROOT, "lib", "icon.png"), "lib")],
     excludes=excludes,
     noarchive=False,
 )
@@ -40,6 +41,8 @@ exe = EXE(
     console=False,                     # windowed; the --cli runs write to the pipe given by the program
     disable_windowed_traceback=False,
     upx=False,
+    icon=os.path.join(ROOT, "packaging", "icon",
+                      "TG-hunter.icns" if sys.platform == "darwin" else "TG-hunter.ico"),
 )
 coll = COLLECT(exe, a.binaries, a.datas, name="TG-hunter", upx=False)
 
@@ -48,6 +51,7 @@ if sys.platform == "darwin":
         coll,
         name="TG-hunter.app",
         bundle_identifier="org.tghunter.TG-hunter",
+        icon=os.path.join(ROOT, "packaging", "icon", "TG-hunter.icns"),
         info_plist={"CFBundleShortVersionString": os.environ.get("TGH_VERSION", "1.0"),
                     "NSHighResolutionCapable": True},
     )

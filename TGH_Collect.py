@@ -71,7 +71,8 @@ def cmd_merge(args):
     files = selected_files(args, groups)
     h, rows, notes, cmeta, rmeta = collect.collect(args.datadir, groups, files, args.blast_bin,
                                                    type_lookup=not args.no_type_lookup,
-                                                   api_key=getattr(args, "api_key", None))
+                                                   api_key=getattr(args, "api_key", None),
+                                                   primary=args.primary.upper())
     if args.out:
         (write_xlsx(args.out, h, rows, sheet="merged") if args.out.endswith(".xlsx") else write_tsv(args.out, h, rows))
         p = args.out
@@ -131,6 +132,10 @@ def main(argv=None):
     p.add_argument("-o", "--out")
     p.add_argument("--no-type-lookup", action="store_true",
                    help="do not look up in NCBI the genomes of type strains that no source file holds (no network)")
+    p.add_argument("--primary", choices=["gtdb", "lpsn"], default="gtdb", type=str.lower,
+                   help="classification the table follows: gtdb (default) = genomes in their GTDB species, species "
+                        "names of GTDB first; lpsn = species names of LPSN first, every LPSN name (synonyms too) "
+                        "with the genome of its type strain, other genomes in the species of their GTDB cluster")
     p = sub.add_parser("download", help="download the genomes of a (merged / filtered) table")
     p.add_argument("-t", "--table", required=True, help="table with a 'Genome accession' column")
     p.add_argument("--name", help="dataset name (default: table name)")

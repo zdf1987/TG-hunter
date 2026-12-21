@@ -38,7 +38,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
-from lib.common import VERSION, BUILD, log, db_dir, migrate_layout     # noqa: E402
+from lib.common import VERSION, BUILD, ask, interactive, log, db_dir, migrate_layout     # noqa: E402
 from lib import nearest, ssu16s                                         # noqa: E402
 
 DEFAULT_DATA = os.path.join(HERE, "data")
@@ -147,11 +147,11 @@ def cmd_round2(args):
     an = nearest.Analysis.load(find_analysis(args.datadir, args.input))
 
     def confirm(kind, res):
-        if not sys.stdin.isatty():
+        if not interactive():
             return False
         who = ", ".join(res["members"])
         if kind == "distant":
-            a = input("%s: closest %s %.2f %% (< 94.5 %%): large search, uncertain result. Search anyway by "
+            a = ask("%s: closest %s %.2f %% (< 94.5 %%): large search, uncertain result. Search anyway by "
                       "family, order, class or phylum? [family/order/class/phylum/N] " % (who, res.get("closest"),
                                                                           res.get("identity") or 0))
             a = a.strip().lower()
@@ -159,7 +159,7 @@ def cmd_round2(args):
                 res["rank"] = a
                 return True
             return False
-        a = input("%s: %d new genomes (> %d): large analysis, uncertain result. Continue? [y/N] "
+        a = ask("%s: %d new genomes (> %d): large analysis, uncertain result. Continue? [y/N] "
                   % (who, res["new"], nearest.MAX_NEW))
         return a.strip().lower() in ("y", "yes")
     try:

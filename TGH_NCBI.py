@@ -27,7 +27,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
-from lib.common import VERSION, BUILD, log, migrate_layout, res_dir, write_tsv, write_xlsx   # noqa: E402
+from lib.common import VERSION, BUILD, ask, interactive, log, migrate_layout, res_dir, write_tsv, write_xlsx  # noqa: E402,E501
 from lib import ncbi                                                                           # noqa: E402
 
 DEFAULT_DATA = os.path.join(HERE, "data")
@@ -93,11 +93,11 @@ def cmd_local(args):
     return 0
 
 
-def ask(count):
-    if not sys.stdin.isatty():
+def ask_many(count):
+    if not interactive():
         log("%d genomes would be fetched; use --yes to allow more than %d." % (count, ncbi.CONFIRM_LIMIT))
         return False
-    a = input("%d genomes will be fetched from NCBI. Continue? [y/N] " % count)
+    a = ask("%d genomes will be fetched from NCBI. Continue? [y/N] " % count)
     return a.strip().lower() in ("y", "yes")
 
 
@@ -122,7 +122,7 @@ def cmd_fetch(args):
     log("%d taxa (species / subspecies) from %d result(s) and %d name(s)." % (len(targets), len(srcs), len(names)))
     try:
         targets = ncbi.match(args.datadir, targets, genomes=args.genomes, online=not args.offline,
-                             api_key=args.api_key, confirm=(lambda n: True) if args.yes else ask)
+                             api_key=args.api_key, confirm=(lambda n: True) if args.yes else ask_many)
     except Exception as e:
         log("ERROR: %s" % e)
         return 1
