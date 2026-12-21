@@ -58,7 +58,7 @@ python3 TGH_Tools.py ani -i genomes/ -o ani_out --format xlsx
 - User manual: [English](docs/TG-hunter_Manual_EN.pdf), [中文](docs/TG-hunter_Manual_ZH.pdf)
 - Command-line guide (all scripts, options and methods): [English](docs/TG-hunter_CLI_Guide_EN.pdf)
 
-The PDF files are also attached to every release.
+The ready-made programs contain the PDF files too.
 
 ## Building the programs
 

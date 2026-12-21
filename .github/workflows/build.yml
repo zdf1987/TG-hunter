@@ -1,5 +1,5 @@
 # TG-hunter: check the code on every push; build the programs for Windows, macOS and Linux;
-# publish them as a GitHub release when a version tag (v1.0.0, v1.1.0 …) is pushed.
+# publish them as a GitHub release when a version tag (v1.0, v1.1 …) is pushed (the packages contain the PDF manuals).
 #   Build without a release: Actions tab -> "Build TG-hunter" -> Run workflow (the programs are under "Artifacts").
 #   Release:                 git tag v1.0.0 && git push origin v1.0.0
 name: Build TG-hunter
@@ -114,6 +114,5 @@ jobs:
         with:
           files: |
             artifacts/*
-            docs/*.pdf
             LICENSE
           generate_release_notes: true
