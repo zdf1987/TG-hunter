@@ -1,0 +1,302 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<title>TG-hunter app icon</title>
+<defs>
+  <linearGradient id="lens" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#f4f9fd"/><stop offset="1" stop-color="#d7e8f5"/></linearGradient>
+  <linearGradient id="hunter" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#2a9d7a"/><stop offset="1" stop-color="#1b7f8c"/></linearGradient>
+  <linearGradient id="swoosh" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#1f8fb8"/><stop offset="0.6" stop-color="#3dbb8a"/><stop offset="1" stop-color="#2a9d8f" stop-opacity="0.4"/></linearGradient>
+  <linearGradient id="swoosh2" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#5fd6c2" stop-opacity="0.3"/><stop offset="1" stop-color="#4fb8d8"/></linearGradient>
+  <linearGradient id="rodA" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3aa6a0"/><stop offset="1" stop-color="#7cc9d6"/></linearGradient>
+  <linearGradient id="rodB" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1f6fae"/><stop offset="1" stop-color="#3f9fd6"/></linearGradient>
+  <linearGradient id="rodC" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5cbf5a"/><stop offset="1" stop-color="#2f9c8a"/></linearGradient>
+  <linearGradient id="vib" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2a9d8f"/><stop offset="1" stop-color="#4bb7a6"/></linearGradient>
+  <clipPath id="lensclip"><circle cx="515" cy="415" r="140"/></clipPath>
+  <linearGradient id="iconbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbfcfd"/><stop offset="1" stop-color="#eef3f8"/></linearGradient>
+</defs>
+<rect id="background" x="32" y="32" width="960" height="960" rx="190" fill="url(#iconbg)" stroke="#d3dde8" stroke-width="5"/>
+<g id="artwork" transform="translate(512,505) scale(1.02) translate(-540,-425)">
+<g transform="translate(110,0)">
+<clipPath id="genome-map-back-clip"><rect x="-80" y="-55" width="960" height="480"/></clipPath>
+<g id="genome-map-back" transform="translate(400,425) rotate(-22) scale(1,0.56) translate(-400,-425)">
+<linearGradient id="genome-map-back-depth-g" gradientUnits="userSpaceOnUse" x1="0" y1="-55" x2="0" y2="905"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.3" stop-color="#fff" stop-opacity="0.05"/><stop offset="0.55" stop-color="#fff" stop-opacity="0.3"/><stop offset="1" stop-color="#fff" stop-opacity="0.62"/></linearGradient>
+<mask id="genome-map-back-depth" maskUnits="userSpaceOnUse" x="-80" y="-55" width="960" height="960"><rect x="-80" y="-55" width="960" height="960" fill="url(#genome-map-back-depth-g)"/></mask>
+<g clip-path="url(#genome-map-back-clip)"><g mask="url(#genome-map-back-depth)">
+  <circle id="backbone" cx="400" cy="425" r="400" fill="none" stroke="#9fb3c8" stroke-width="4"/>
+  <g id="genes-forward" fill="none" stroke-width="22">
+    <path d="M818,425 A418,418 0 0 1 813.7,484.9" stroke="#4d8fbf"/>
+    <path d="M812.7,491.5 A418,418 0 0 1 786.6,584.1" stroke="#7a6aa0"/>
+    <path d="M783.9,590.4 A418,418 0 0 1 749,655" stroke="#b4654e"/>
+    <path d="M741.6,665.9 A418,418 0 0 1 707.7,707.9" stroke="#2f6f9f"/>
+    <path d="M693.6,722.5 A418,418 0 0 1 659.6,752.6" stroke="#4d8fbf"/>
+    <path d="M646.8,762.4 A418,418 0 0 1 612.6,784.9" stroke="#2f6f9f"/>
+    <path d="M546.1,816.6 A418,418 0 0 1 501.3,830.5" stroke="#c9a24a"/>
+    <path d="M486,834 A418,418 0 0 1 400.4,843" stroke="#7a6aa0"/>
+    <path d="M383.4,842.7 A418,418 0 0 1 320.2,835.3" stroke="#2f6f9f"/>
+    <path d="M304.9,832 A418,418 0 0 1 227.7,805.8" stroke="#7a6aa0"/>
+    <path d="M215.6,800.1 A418,418 0 0 1 164.4,770.3" stroke="#b4654e"/>
+    <path d="M154.4,763.3 A418,418 0 0 1 112.5,728.4" stroke="#5aa96f"/>
+    <path d="M105.2,721.3 A418,418 0 0 1 55.1,661.2" stroke="#c9a24a"/>
+    <path d="M14.9,587.6 A418,418 0 0 1 -6.1,524.1" stroke="#3b9c8f"/>
+    <path d="M-18,428.4 A418,418 0 0 1 -11.5,351.6" stroke="#5aa96f"/>
+    <path d="M-9.4,340.5 A418,418 0 0 1 17,257.5" stroke="#7a6aa0"/>
+    <path d="M25.4,239.6 A418,418 0 0 1 45.6,203.4" stroke="#c9a24a"/>
+    <path d="M53.3,191.5 A418,418 0 0 1 107.5,126.4" stroke="#4d8fbf"/>
+    <path d="M115.7,118.6 A418,418 0 0 1 178,70.8" stroke="#b4654e"/>
+    <path d="M187.2,65.2 A418,418 0 0 1 245.2,36.7" stroke="#2f6f9f"/>
+    <path d="M266.1,29 A418,418 0 0 1 326.5,13.5" stroke="#b4654e"/>
+    <path d="M333.3,12.4 A418,418 0 0 1 425.5,7.8" stroke="#3b9c8f"/>
+    <path d="M438.3,8.8 A418,418 0 0 1 539,30.8" stroke="#3b9c8f"/>
+    <path d="M637.1,80.8 A418,418 0 0 1 711.6,146.4" stroke="#b4654e"/>
+    <path d="M726.5,164 A418,418 0 0 1 773.1,236.5" stroke="#3b9c8f"/>
+    <path d="M776.8,244.1 A418,418 0 0 1 795.5,289.7" stroke="#3b9c8f"/>
+    <path d="M797.4,295.5 A418,418 0 0 1 816.6,390.4" stroke="#c9a24a"/>
+  </g>
+  <g id="genes-reverse" fill="none" stroke-width="22">
+    <path d="M782,425 A382,382 0 0 1 777.1,486" stroke="#7a6aa0"/>
+    <path d="M758.8,556.2 A382,382 0 0 1 725.2,625.4" stroke="#b4654e"/>
+    <path d="M645,718.1 A382,382 0 0 1 596.5,752.6" stroke="#2f6f9f"/>
+    <path d="M585.2,759.1 A382,382 0 0 1 530.7,784" stroke="#3b9c8f"/>
+    <path d="M519,788 A382,382 0 0 1 479.7,798.6" stroke="#2f6f9f"/>
+    <path d="M474.5,799.7 A382,382 0 0 1 431.5,805.7" stroke="#c9a24a"/>
+    <path d="M416.4,806.6 A382,382 0 0 1 378.4,806.4" stroke="#b4654e"/>
+    <path d="M370.7,805.9 A382,382 0 0 1 321.1,798.8" stroke="#c9a24a"/>
+    <path d="M308.5,795.9 A382,382 0 0 1 269.3,783.9" stroke="#b4654e"/>
+    <path d="M257.1,779.3 A382,382 0 0 1 208.5,755.5" stroke="#4d8fbf"/>
+    <path d="M116.8,681.4 A382,382 0 0 1 89.8,647.9" stroke="#2f6f9f"/>
+    <path d="M79.9,633.5 A382,382 0 0 1 54.1,587" stroke="#2f6f9f"/>
+    <path d="M47.4,571.9 A382,382 0 0 1 31,523.9" stroke="#3b9c8f"/>
+    <path d="M28.3,513.2 A382,382 0 0 1 20.2,465.8" stroke="#7a6aa0"/>
+    <path d="M46.2,281 A382,382 0 0 1 85.4,208.4" stroke="#7a6aa0"/>
+    <path d="M162.4,125.9 A382,382 0 0 1 216.3,90.1" stroke="#7a6aa0"/>
+    <path d="M314,52.8 A382,382 0 0 1 410.3,43.1" stroke="#3b9c8f"/>
+    <path d="M417.3,43.4 A382,382 0 0 1 481.3,51.8" stroke="#b4654e"/>
+    <path d="M594.1,96 A382,382 0 0 1 656,141.4" stroke="#2f6f9f"/>
+    <path d="M669.5,154.3 A382,382 0 0 1 697.2,185" stroke="#4d8fbf"/>
+    <path d="M707.8,198.7 A382,382 0 0 1 741.7,254.3" stroke="#5aa96f"/>
+    <path d="M767.5,320.9 A382,382 0 0 1 779.8,383.8" stroke="#2f6f9f"/>
+  </g>
+  <g id="ticks" stroke="#8ea4bb" stroke-width="3">
+    <line x1="834" y1="425" x2="848" y2="425"/>
+    <line x1="827.4" y1="500.4" x2="834.3" y2="501.6"/>
+    <line x1="807.8" y1="573.4" x2="814.4" y2="575.8"/>
+    <line x1="775.9" y1="642" x2="788" y2="649"/>
+    <line x1="732.5" y1="704" x2="737.8" y2="708.5"/>
+    <line x1="679" y1="757.5" x2="683.5" y2="762.8"/>
+    <line x1="617" y1="800.9" x2="624" y2="813"/>
+    <line x1="548.4" y1="832.8" x2="550.8" y2="839.4"/>
+    <line x1="475.4" y1="852.4" x2="476.6" y2="859.3"/>
+    <line x1="400" y1="859" x2="400" y2="873"/>
+    <line x1="324.6" y1="852.4" x2="323.4" y2="859.3"/>
+    <line x1="251.6" y1="832.8" x2="249.2" y2="839.4"/>
+    <line x1="183" y1="800.9" x2="176" y2="813"/>
+    <line x1="121" y1="757.5" x2="116.5" y2="762.8"/>
+    <line x1="67.5" y1="704" x2="62.2" y2="708.5"/>
+    <line x1="24.1" y1="642" x2="12" y2="649"/>
+    <line x1="-7.8" y1="573.4" x2="-14.4" y2="575.8"/>
+    <line x1="-27.4" y1="500.4" x2="-34.3" y2="501.6"/>
+    <line x1="-34" y1="425" x2="-48" y2="425"/>
+    <line x1="-27.4" y1="349.6" x2="-34.3" y2="348.4"/>
+    <line x1="-7.8" y1="276.6" x2="-14.4" y2="274.2"/>
+    <line x1="24.1" y1="208" x2="12" y2="201"/>
+    <line x1="67.5" y1="146" x2="62.2" y2="141.5"/>
+    <line x1="121" y1="92.5" x2="116.5" y2="87.2"/>
+    <line x1="183" y1="49.1" x2="176" y2="37"/>
+    <line x1="251.6" y1="17.2" x2="249.2" y2="10.6"/>
+    <line x1="324.6" y1="-2.4" x2="323.4" y2="-9.3"/>
+    <line x1="400" y1="-9" x2="400" y2="-23"/>
+    <line x1="475.4" y1="-2.4" x2="476.6" y2="-9.3"/>
+    <line x1="548.4" y1="17.2" x2="550.8" y2="10.6"/>
+    <line x1="617" y1="49.1" x2="624" y2="37"/>
+    <line x1="679" y1="92.5" x2="683.5" y2="87.2"/>
+    <line x1="732.5" y1="146" x2="737.8" y2="141.5"/>
+    <line x1="775.9" y1="208" x2="788" y2="201"/>
+    <line x1="807.8" y1="276.6" x2="814.4" y2="274.2"/>
+    <line x1="827.4" y1="349.6" x2="834.3" y2="348.4"/>
+  </g>
+</g></g>
+</g>
+<g id="mark">
+<g id="tree" fill="none" stroke="#1d4f8c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M280,222 L221,222 Q205,222 205,238 L205,296 Q205,312 221,312 L285,312"/>
+  <path d="M205,267 L151,267 Q135,267 135,283 L135,394 Q135,410 151,410 L215,410"/>
+  <path d="M212,478 L136,478 Q120,478 120,494 L120,549 Q120,565 136,565 L212,565"/>
+  <path d="M135,338 L96,338 Q80,338 80,354 L80,505 Q80,521 96,521 L120,521"/>
+  <path d="M80,430 L56,430 Q40,430 40,446 L40,530"/>
+</g>
+<g id="tips" fill="#1d4f8c">
+  <circle cx="283" cy="222" r="11"/>
+  <circle cx="288" cy="312" r="11"/>
+  <circle cx="218" cy="410" r="11"/>
+  <circle cx="214" cy="478" r="11"/>
+  <circle cx="214" cy="565" r="11"/>
+</g>
+<g id="microbes">
+<g id="bacillus">
+  <path d="M318.6,195 Q326.6,189.4 316.5,183.8 q-3,-3 1,-5 M318.6,229 Q326.6,234.7 317.6,240.4 q-3,3 1,5 M335.2,195 Q343.2,190.4 336.2,185.7 q-3,-3 1,-5 M335.2,229 Q343.2,235.2 331.3,241.3 q-3,3 1,5 M351.7,195 Q359.7,190 349.8,185.1 q-3,-3 1,-5 M351.7,229 Q359.7,234.4 355.7,239.9 q-3,3 1,5 M368.3,195 Q376.3,189.5 371,184.1 q-3,-3 1,-5 M368.3,229 Q376.3,233.8 369.4,238.6 q-3,3 1,5 M384.8,195 Q392.8,188.8 385.9,182.5 q-3,-3 1,-5 M384.8,229 Q392.8,235 385,241 q-3,3 1,5 M401.4,195 Q409.4,190.4 402.8,185.7 q-3,-3 1,-5 M401.4,229 Q409.4,234.7 403.5,240.4 q-3,3 1,5" transform="rotate(-18 360 212)" fill="none" stroke="#2a8f8c" stroke-width="2.6" stroke-linecap="round"/>
+  <rect x="314" y="195" width="92" height="34" rx="17.0" fill="url(#rodA)" stroke="#2a8f8c" stroke-width="3" transform="rotate(-18 360 212)"/>
+  <rect x="330.6" y="207.2" width="58.9" height="9.5" rx="4.8" fill="#ffffff" fill-opacity="0.45" transform="rotate(-18 360 212)"/>
+</g>
+<g id="cocci" fill="#2f8fc8">
+  <circle cx="320" cy="330" r="12"/>
+  <circle cx="334" cy="307" r="12.5"/>
+  <circle cx="353" cy="292" r="12.5"/>
+  <circle cx="375" cy="287" r="12.5"/>
+  <circle cx="397" cy="289" r="12"/>
+</g>
+<g id="vibrio"><path d="M255,418 C255,385 290,372 318,380" fill="none" stroke="#1f7f78" stroke-width="30" stroke-linecap="round"/><path d="M255,418 C255,385 290,372 318,380" fill="none" stroke="url(#vib)" stroke-width="24" stroke-linecap="round"/><path d="M266,400 C272,390 285,385 298,385" fill="none" stroke="#fff" stroke-opacity="0.4" stroke-width="6" stroke-linecap="round"/></g>
+<g id="rod-blue">
+  <path d="M243.1,468 Q251.1,462 244.1,456 q-3,-3 1,-5 M243.1,502 Q251.1,508.4 245.5,514.8 q-3,3 1,5 M261.6,468 Q269.6,461.7 263.5,455.3 q-3,-3 1,-5 M261.6,502 Q269.6,507.4 257.8,512.9 q-3,3 1,5 M280,468 Q288,462.2 283.5,456.4 q-3,-3 1,-5 M280,502 Q288,506.7 283.2,511.5 q-3,3 1,5 M298.4,468 Q306.4,463 298.2,458 q-3,-3 1,-5 M298.4,502 Q306.4,507.6 298.8,513.3 q-3,3 1,5 M316.9,468 Q324.9,463.1 313,458.1 q-3,-3 1,-5 M316.9,502 Q324.9,508.3 315.1,514.7 q-3,3 1,5" transform="rotate(-15 280 485)" fill="none" stroke="#1c5f99" stroke-width="2.6" stroke-linecap="round"/>
+  <rect x="239" y="468" width="82" height="34" rx="17.0" fill="url(#rodB)" stroke="#1c5f99" stroke-width="3" transform="rotate(-15 280 485)"/>
+  <rect x="253.8" y="480.2" width="52.5" height="9.5" rx="4.8" fill="#ffffff" fill-opacity="0.45" transform="rotate(-15 280 485)"/>
+</g>
+<g id="rod-green">
+  <path d="M259.5,562 Q267.5,556.8 259.2,551.5 q-3,-3 1,-5 M259.5,598 Q267.5,604.2 256.6,610.5 q-3,3 1,5 M275.7,562 Q283.7,556.5 271.8,551 q-3,-3 1,-5 M275.7,598 Q283.7,602.7 278.9,607.3 q-3,3 1,5 M291.9,562 Q299.9,556.3 292.3,550.5 q-3,-3 1,-5 M291.9,598 Q299.9,603.3 288.2,608.5 q-3,3 1,5 M308.1,562 Q316.1,556.6 309.7,551.2 q-3,-3 1,-5 M308.1,598 Q316.1,602.8 309.9,607.6 q-3,3 1,5 M324.3,562 Q332.3,557.3 322.2,552.6 q-3,-3 1,-5 M324.3,598 Q332.3,604.3 324.4,610.7 q-3,3 1,5 M340.5,562 Q348.5,556 341.2,549.9 q-3,-3 1,-5 M340.5,598 Q348.5,604 339.6,610 q-3,3 1,5" transform="rotate(-12 300 580)" fill="none" stroke="#2f8f5a" stroke-width="2.6" stroke-linecap="round"/>
+  <rect x="255" y="562" width="90" height="36" rx="18.0" fill="url(#rodC)" stroke="#2f8f5a" stroke-width="3" transform="rotate(-12 300 580)"/>
+  <rect x="271.2" y="575" width="57.6" height="10.1" rx="5" fill="#ffffff" fill-opacity="0.45" transform="rotate(-12 300 580)"/>
+</g>
+</g>
+<g id="magnifier">
+  <path id="handle" d="M622,530 L655,563" stroke="#16386b" stroke-width="22" stroke-linecap="butt"/>
+  <path d="M665,573 L752,656" stroke="#1d4f8c" stroke-width="40" stroke-linecap="round"/>
+  <circle cx="515" cy="415" r="140" fill="url(#lens)"/>
+  <g id="lens-content" clip-path="url(#lensclip)">
+    <g id="sequence-reads" fill="#7fb6dd">
+      <rect x="420" y="369" width="80" height="12" rx="6"/>
+      <rect x="398" y="396" width="52" height="12" rx="6"/>
+      <rect x="458" y="396" width="48" height="12" rx="6"/>
+      <rect x="390" y="424" width="62" height="12" rx="6"/>
+      <rect x="400" y="452" width="40" height="12" rx="6"/>
+      <rect x="573" y="424" width="68" height="12" rx="6"/>
+      <rect x="578" y="452" width="56" height="12" rx="6"/>
+    </g>
+    <g id="dna-rungs" stroke="#2c6fae" stroke-width="7" stroke-linecap="round">
+      <line x1="581" y1="294.5" x2="526.3" y2="294.5"/>
+      <line x1="585.9" y1="308" x2="513.4" y2="308"/>
+      <line x1="586.8" y1="321.5" x2="504.5" y2="321.5"/>
+      <line x1="583.3" y1="335" x2="500" y2="335"/>
+      <line x1="575.3" y1="348.5" x2="500" y2="348.5"/>
+      <line x1="563.3" y1="362" x2="504.1" y2="362"/>
+      <line x1="548" y1="375.5" x2="511.3" y2="375.5"/>
+      <line x1="513" y1="402.5" x2="530.3" y2="402.5"/>
+      <line x1="496.2" y1="416" x2="539.2" y2="416"/>
+      <line x1="481.6" y1="429.5" x2="545.7" y2="429.5"/>
+      <line x1="470.6" y1="443" x2="548.8" y2="443"/>
+      <line x1="463.7" y1="456.5" x2="547.6" y2="456.5"/>
+      <line x1="461.4" y1="470" x2="542" y2="470"/>
+      <line x1="463.4" y1="483.5" x2="532" y2="483.5"/>
+      <line x1="469.1" y1="497" x2="518.2" y2="497"/>
+      <line x1="477.4" y1="510.5" x2="501.9" y2="510.5"/>
+      <line x1="496.6" y1="537.5" x2="466.7" y2="537.5"/>
+      <line x1="504.5" y1="551" x2="450.8" y2="551"/>
+    </g>
+    <polyline fill="none" stroke="#1d4f8c" stroke-width="11" stroke-linecap="round" points="578.7,290 581,294.5 583,299 584.7,303.5 585.9,308 586.7,312.5 587,317 586.8,321.5 586.2,326 585,330.5 583.3,335 581.1,339.5 578.5,344 575.3,348.5 571.7,353 567.7,357.5 563.3,362 558.5,366.5 553.4,371 548,375.5 542.4,380 536.7,384.5 530.8,389 524.9,393.5 518.9,398 513,402.5 507.2,407 501.6,411.5 496.2,416 491,420.5 486.2,425 481.6,429.5 477.5,434 473.8,438.5 470.6,443 467.8,447.5 465.5,452 463.7,456.5 462.4,461 461.6,465.5 461.4,470 461.6,474.5 462.3,479 463.4,483.5 464.9,488 466.8,492.5 469.1,497 471.6,501.5 474.4,506 477.4,510.5 480.6,515 483.8,519.5 487.1,524 490.4,528.5 493.6,533 496.6,537.5 499.5,542 502.2,546.5 504.5,551 506.6,555.5 508.3,560"/>
+    <polyline fill="none" stroke="#2f7fc1" stroke-width="11" stroke-linecap="round" points="531.3,290 526.3,294.5 521.6,299 517.3,303.5 513.4,308 510,312.5 507,317 504.5,321.5 502.5,326 501,330.5 500,335 499.5,339.5 499.5,344 500,348.5 500.9,353 502.3,357.5 504.1,362 506.2,366.5 508.6,371 511.3,375.5 514.2,380 517.3,384.5 520.5,389 523.8,393.5 527.1,398 530.3,402.5 533.4,407 536.4,411.5 539.2,416 541.7,420.5 543.8,425 545.7,429.5 547.1,434 548.2,438.5 548.8,443 548.9,447.5 548.5,452 547.6,456.5 546.2,461 544.4,465.5 542,470 539.1,474.5 535.7,479 532,483.5 527.8,488 523.2,492.5 518.2,497 513,501.5 507.6,506 501.9,510.5 496.1,515 490.2,519.5 484.2,524 478.3,528.5 472.4,533 466.7,537.5 461.1,542 455.8,546.5 450.8,551 446.1,555.5 441.7,560"/>
+  </g>
+  <circle id="rim" cx="515" cy="415" r="143" fill="none" stroke="#1d4f8c" stroke-width="15"/>
+</g>
+</g>
+<clipPath id="genome-map-front-clip"><rect x="-80" y="425" width="960" height="480"/></clipPath>
+<g id="genome-map-front" transform="translate(400,425) rotate(-22) scale(1,0.56) translate(-400,-425)">
+<linearGradient id="genome-map-front-depth-g" gradientUnits="userSpaceOnUse" x1="0" y1="-55" x2="0" y2="905"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.3" stop-color="#fff" stop-opacity="0.05"/><stop offset="0.55" stop-color="#fff" stop-opacity="0.3"/><stop offset="1" stop-color="#fff" stop-opacity="0.62"/></linearGradient>
+<mask id="genome-map-front-depth" maskUnits="userSpaceOnUse" x="-80" y="-55" width="960" height="960"><rect x="-80" y="-55" width="960" height="960" fill="url(#genome-map-front-depth-g)"/></mask>
+<g clip-path="url(#genome-map-front-clip)"><g mask="url(#genome-map-front-depth)">
+  <circle id="backbone" cx="400" cy="425" r="400" fill="none" stroke="#9fb3c8" stroke-width="4"/>
+  <g id="genes-forward" fill="none" stroke-width="22">
+    <path d="M818,425 A418,418 0 0 1 813.7,484.9" stroke="#4d8fbf"/>
+    <path d="M812.7,491.5 A418,418 0 0 1 786.6,584.1" stroke="#7a6aa0"/>
+    <path d="M783.9,590.4 A418,418 0 0 1 749,655" stroke="#b4654e"/>
+    <path d="M741.6,665.9 A418,418 0 0 1 707.7,707.9" stroke="#2f6f9f"/>
+    <path d="M693.6,722.5 A418,418 0 0 1 659.6,752.6" stroke="#4d8fbf"/>
+    <path d="M646.8,762.4 A418,418 0 0 1 612.6,784.9" stroke="#2f6f9f"/>
+    <path d="M546.1,816.6 A418,418 0 0 1 501.3,830.5" stroke="#c9a24a"/>
+    <path d="M486,834 A418,418 0 0 1 400.4,843" stroke="#7a6aa0"/>
+    <path d="M383.4,842.7 A418,418 0 0 1 320.2,835.3" stroke="#2f6f9f"/>
+    <path d="M304.9,832 A418,418 0 0 1 227.7,805.8" stroke="#7a6aa0"/>
+    <path d="M215.6,800.1 A418,418 0 0 1 164.4,770.3" stroke="#b4654e"/>
+    <path d="M154.4,763.3 A418,418 0 0 1 112.5,728.4" stroke="#5aa96f"/>
+    <path d="M105.2,721.3 A418,418 0 0 1 55.1,661.2" stroke="#c9a24a"/>
+    <path d="M14.9,587.6 A418,418 0 0 1 -6.1,524.1" stroke="#3b9c8f"/>
+    <path d="M-18,428.4 A418,418 0 0 1 -11.5,351.6" stroke="#5aa96f"/>
+    <path d="M-9.4,340.5 A418,418 0 0 1 17,257.5" stroke="#7a6aa0"/>
+    <path d="M25.4,239.6 A418,418 0 0 1 45.6,203.4" stroke="#c9a24a"/>
+    <path d="M53.3,191.5 A418,418 0 0 1 107.5,126.4" stroke="#4d8fbf"/>
+    <path d="M115.7,118.6 A418,418 0 0 1 178,70.8" stroke="#b4654e"/>
+    <path d="M187.2,65.2 A418,418 0 0 1 245.2,36.7" stroke="#2f6f9f"/>
+    <path d="M266.1,29 A418,418 0 0 1 326.5,13.5" stroke="#b4654e"/>
+    <path d="M333.3,12.4 A418,418 0 0 1 425.5,7.8" stroke="#3b9c8f"/>
+    <path d="M438.3,8.8 A418,418 0 0 1 539,30.8" stroke="#3b9c8f"/>
+    <path d="M637.1,80.8 A418,418 0 0 1 711.6,146.4" stroke="#b4654e"/>
+    <path d="M726.5,164 A418,418 0 0 1 773.1,236.5" stroke="#3b9c8f"/>
+    <path d="M776.8,244.1 A418,418 0 0 1 795.5,289.7" stroke="#3b9c8f"/>
+    <path d="M797.4,295.5 A418,418 0 0 1 816.6,390.4" stroke="#c9a24a"/>
+  </g>
+  <g id="genes-reverse" fill="none" stroke-width="22">
+    <path d="M782,425 A382,382 0 0 1 777.1,486" stroke="#7a6aa0"/>
+    <path d="M758.8,556.2 A382,382 0 0 1 725.2,625.4" stroke="#b4654e"/>
+    <path d="M645,718.1 A382,382 0 0 1 596.5,752.6" stroke="#2f6f9f"/>
+    <path d="M585.2,759.1 A382,382 0 0 1 530.7,784" stroke="#3b9c8f"/>
+    <path d="M519,788 A382,382 0 0 1 479.7,798.6" stroke="#2f6f9f"/>
+    <path d="M474.5,799.7 A382,382 0 0 1 431.5,805.7" stroke="#c9a24a"/>
+    <path d="M416.4,806.6 A382,382 0 0 1 378.4,806.4" stroke="#b4654e"/>
+    <path d="M370.7,805.9 A382,382 0 0 1 321.1,798.8" stroke="#c9a24a"/>
+    <path d="M308.5,795.9 A382,382 0 0 1 269.3,783.9" stroke="#b4654e"/>
+    <path d="M257.1,779.3 A382,382 0 0 1 208.5,755.5" stroke="#4d8fbf"/>
+    <path d="M116.8,681.4 A382,382 0 0 1 89.8,647.9" stroke="#2f6f9f"/>
+    <path d="M79.9,633.5 A382,382 0 0 1 54.1,587" stroke="#2f6f9f"/>
+    <path d="M47.4,571.9 A382,382 0 0 1 31,523.9" stroke="#3b9c8f"/>
+    <path d="M28.3,513.2 A382,382 0 0 1 20.2,465.8" stroke="#7a6aa0"/>
+    <path d="M46.2,281 A382,382 0 0 1 85.4,208.4" stroke="#7a6aa0"/>
+    <path d="M162.4,125.9 A382,382 0 0 1 216.3,90.1" stroke="#7a6aa0"/>
+    <path d="M314,52.8 A382,382 0 0 1 410.3,43.1" stroke="#3b9c8f"/>
+    <path d="M417.3,43.4 A382,382 0 0 1 481.3,51.8" stroke="#b4654e"/>
+    <path d="M594.1,96 A382,382 0 0 1 656,141.4" stroke="#2f6f9f"/>
+    <path d="M669.5,154.3 A382,382 0 0 1 697.2,185" stroke="#4d8fbf"/>
+    <path d="M707.8,198.7 A382,382 0 0 1 741.7,254.3" stroke="#5aa96f"/>
+    <path d="M767.5,320.9 A382,382 0 0 1 779.8,383.8" stroke="#2f6f9f"/>
+  </g>
+  <g id="ticks" stroke="#8ea4bb" stroke-width="3">
+    <line x1="834" y1="425" x2="848" y2="425"/>
+    <line x1="827.4" y1="500.4" x2="834.3" y2="501.6"/>
+    <line x1="807.8" y1="573.4" x2="814.4" y2="575.8"/>
+    <line x1="775.9" y1="642" x2="788" y2="649"/>
+    <line x1="732.5" y1="704" x2="737.8" y2="708.5"/>
+    <line x1="679" y1="757.5" x2="683.5" y2="762.8"/>
+    <line x1="617" y1="800.9" x2="624" y2="813"/>
+    <line x1="548.4" y1="832.8" x2="550.8" y2="839.4"/>
+    <line x1="475.4" y1="852.4" x2="476.6" y2="859.3"/>
+    <line x1="400" y1="859" x2="400" y2="873"/>
+    <line x1="324.6" y1="852.4" x2="323.4" y2="859.3"/>
+    <line x1="251.6" y1="832.8" x2="249.2" y2="839.4"/>
+    <line x1="183" y1="800.9" x2="176" y2="813"/>
+    <line x1="121" y1="757.5" x2="116.5" y2="762.8"/>
+    <line x1="67.5" y1="704" x2="62.2" y2="708.5"/>
+    <line x1="24.1" y1="642" x2="12" y2="649"/>
+    <line x1="-7.8" y1="573.4" x2="-14.4" y2="575.8"/>
+    <line x1="-27.4" y1="500.4" x2="-34.3" y2="501.6"/>
+    <line x1="-34" y1="425" x2="-48" y2="425"/>
+    <line x1="-27.4" y1="349.6" x2="-34.3" y2="348.4"/>
+    <line x1="-7.8" y1="276.6" x2="-14.4" y2="274.2"/>
+    <line x1="24.1" y1="208" x2="12" y2="201"/>
+    <line x1="67.5" y1="146" x2="62.2" y2="141.5"/>
+    <line x1="121" y1="92.5" x2="116.5" y2="87.2"/>
+    <line x1="183" y1="49.1" x2="176" y2="37"/>
+    <line x1="251.6" y1="17.2" x2="249.2" y2="10.6"/>
+    <line x1="324.6" y1="-2.4" x2="323.4" y2="-9.3"/>
+    <line x1="400" y1="-9" x2="400" y2="-23"/>
+    <line x1="475.4" y1="-2.4" x2="476.6" y2="-9.3"/>
+    <line x1="548.4" y1="17.2" x2="550.8" y2="10.6"/>
+    <line x1="617" y1="49.1" x2="624" y2="37"/>
+    <line x1="679" y1="92.5" x2="683.5" y2="87.2"/>
+    <line x1="732.5" y1="146" x2="737.8" y2="141.5"/>
+    <line x1="775.9" y1="208" x2="788" y2="201"/>
+    <line x1="807.8" y1="276.6" x2="814.4" y2="274.2"/>
+    <line x1="827.4" y1="349.6" x2="834.3" y2="348.4"/>
+  </g>
+</g></g>
+</g>
+</g>
+</g>
+</svg>
