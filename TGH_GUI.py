@@ -479,6 +479,10 @@ TEXT = {
                     "细菌和古菌模式材料的 RefSeq 16S rRNA 序列（下载量小）。"),
     "bl_custom": ("My own 16S sequences (FASTA)", "自己的 16S 序列（FASTA）"),
     "bl_ltp": ("LTPlus release (FASTA + table)", "LTPlus 版本（FASTA + 表格）"),
+    "bl_ltp_link": ("Download the FASTA file and the table of the same release from the LTP website: "
+                    "<a href='https://bioinfo.uib.es/ltp/'>bioinfo.uib.es/ltp</a>",
+                    "请从 LTP 网站下载同一版本的 FASTA 文件和表格："
+                    "<a href='https://bioinfo.uib.es/ltp/'>bioinfo.uib.es/ltp</a>"),
     "bl_files": ("FASTA files:", "FASTA 文件："), "bl_name": ("Library name:", "库名称："),
     "bl_type_all": ("All sequences are type strains", "全部序列均为模式菌株"),
     "bl_fasta": ("LTPlus FASTA:", "LTPlus FASTA："), "bl_csv": ("LTPlus table:", "LTPlus 表格："),
@@ -947,6 +951,10 @@ class BuildLibraryDialog(QDialog):
             elif k == "ltp":
                 g = QGridLayout()
                 g.setColumnMinimumWidth(0, 24)
+                link = QLabel(tr("bl_ltp_link"))
+                link.setOpenExternalLinks(True)
+                link.setWordWrap(True)
+                g.addWidget(link, 2, 1, 1, 3)
                 self.ltp_fa, self.ltp_csv = QLineEdit(), QLineEdit()
                 for i, (lab, ed, filt) in enumerate((("bl_fasta", self.ltp_fa, "FASTA (*.fasta *.fa *.fna *.gz);;*"),
                                                      ("bl_csv", self.ltp_csv, "CSV (*.csv *.tsv);;*"))):
