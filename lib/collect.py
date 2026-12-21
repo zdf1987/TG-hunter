@@ -538,7 +538,7 @@ def _pick(values, priority, kind=None):
     return first, (dict(got) if differ else None)
 
 
-def integrate(records, primary="GTDB"):
+def integrate(records, primary="LPSN"):
     """-> (taxa, genomes): entities with merged records.
     primary GTDB: a genome belongs to the species of its GTDB cluster. primary LPSN: every LPSN name (synonyms
     included, each as a species of its own genus) gets the genomes of its type strain - the same genome may then
@@ -1204,7 +1204,7 @@ def ssu_text(seqs, grecs=None):
     return ""
 
 
-def build_tree(records, queries=(), ident=None, gen_sub=None, sp_sub=None, ani=None, ssu=None, primary="GTDB"):
+def build_tree(records, queries=(), ident=None, gen_sub=None, sp_sub=None, ani=None, ssu=None, primary="LPSN"):
     """Merged table arranged like the classification: No. (1, 1.1, 1.1.1 ...), one column per rank (the name in
     the column of its rank), Sources, the columns of CORE / OTHER_COLS, 16S identity and ANI to each input.
     Information of GTDB / LPSN / SeqCode goes on a genome row only with evidence (accession / strain number);
@@ -1611,7 +1611,7 @@ def build_tree(records, queries=(), ident=None, gen_sub=None, sp_sub=None, ani=N
     return header, rows, notes, cmeta, rmeta
 
 
-def collect(datadir, groups, files, blast_bin=None, progress=log, type_lookup=True, api_key=None, primary="GTDB"):
+def collect(datadir, groups, files, blast_bin=None, progress=log, type_lookup=True, api_key=None, primary="LPSN"):
     """groups: items of list_groups(); files: selected items of group_files() + imported tables. All rows and
     columns; filters and column choices are made in the table window. Network only for type_lookup: genomes of
     type strains that no source file holds are looked up in NCBI (cached)."""

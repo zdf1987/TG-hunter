@@ -3916,10 +3916,10 @@ class CollectTab(BaseTab):
         pr = QHBoxLayout()
         pr.addWidget(QLabel(tr("co_primary")))
         self.primary = QComboBox()
-        self.primary.addItem(tr("co_primary_gtdb"), "gtdb")
         self.primary.addItem(tr("co_primary_lpsn"), "lpsn")
+        self.primary.addItem(tr("co_primary_gtdb"), "gtdb")
         self.primary.setToolTip(tr("co_primary_tip"))
-        self.primary.setCurrentIndex(max(0, self.primary.findData(settings.value("collect/primary", "gtdb"))))
+        self.primary.setCurrentIndex(max(0, self.primary.findData(settings.value("collect/primary", "lpsn"))))
         self.primary.currentIndexChanged.connect(
             lambda _i: self.settings.setValue("collect/primary", self.primary.currentData()))
         pr.addWidget(self.primary, 1)
