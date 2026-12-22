@@ -1144,7 +1144,11 @@ def group_help(group_layout, key):
             group_layout.insertWidget(0, HelpButton(key), 0, Qt.AlignmentFlag.AlignRight)
             return
         group_layout.removeWidget(w)
-        h = with_help(w, key)
+        h = QHBoxLayout()
+        h.setContentsMargins(0, 0, 0, 0)
+        h.addWidget(w)
+        h.addWidget(HelpButton(key))               # next to the line it explains
+        h.addStretch(1)
         group_layout.insertLayout(0, h)
     QTimer.singleShot(0, place)
 
@@ -1220,11 +1224,7 @@ class RowForm:
             if r in self.expanding:
                 continue
             h = self.rows[r]
-            last = h.itemAt(h.count() - 1).widget() if h.count() else None
-            if isinstance(last, HelpButton):     # help button at the right end, like in the rows that grow
-                h.insertStretch(h.count() - 1, 1)
-            else:
-                h.addStretch(1)
+            h.addStretch(1)                      # help button right next to the row's content
 
 
 def fit_to_screen(w, width, height):
