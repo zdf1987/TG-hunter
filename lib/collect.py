@@ -316,6 +316,8 @@ def records_from_ncbi(datadir, accessions, label, reports=None):
 
 # ---------------------------------------------------------------- type-strain genomes missing from the sources
 TYPE_LOOKUP_DAYS = 30
+TYPE_LOOKUP_NONE_DAYS = 7      # a "no genome" answer is checked again after a week
+GENUS_LOOKUP_MAX = 5000        # genomes read per genus when the species name is not in NCBI
 
 
 def type_lookup_path(datadir):
@@ -365,11 +367,24 @@ def lookup_type_genomes(datadir, records, api_key=None, progress=log):
         cache = {}
     today = datetime.date.today()
     todo = [t for t in targets if not (norm_name(t[0]) in cache and (
-        today - datetime.date.fromisoformat(cache[norm_name(t[0])]["date"])).days < TYPE_LOOKUP_DAYS)]
+        today - datetime.date.fromisoformat(cache[norm_name(t[0])]["date"])).days <
+        cache[norm_name(t[0])].get("days", TYPE_LOOKUP_DAYS if cache[norm_name(t[0])].get("recs") else
+                                   TYPE_LOOKUP_NONE_DAYS))]
     progress("Type strains without a genome in the source files: %d species (%d to look up in NCBI)" % (
         len(targets), len(todo)))
     if todo:
         api = ncbi.Api(api_key, progress)
+        genus_recs = {}                       # genus -> NCBI genome records (one query per genus)
+
+        def of_genus(genus):
+            if genus not in genus_recs:
+                lst = []
+                for r in api.taxon_reports([genus], {}):
+                    lst.append(ncbi.from_report(r, "type-strain lookup"))
+                    if len(lst) >= GENUS_LOOKUP_MAX:
+                        break
+                genus_recs[genus] = lst
+            return genus_recs[genus]
         for k, (name, strains) in enumerate(todo, 1):
             tokens = ncbi.strain_tokens(strains)
             plain = {x for _, x in strain_keys(strains)}
@@ -394,6 +409,18 @@ def lookup_type_genomes(datadir, records, api_key=None, progress=log):
                 if not str(e).startswith("NCBI: "):   # 'NCBI: ...' = name unknown to NCBI; else no connection
                     failed = True
                     progress("  %s: NCBI not reachable (%s)" % (name, e))
+            if not found and not failed:
+                # the species name is not (yet) in NCBI: genomes of the same genus with a designation of the type
+                # strain (NCBI often lists new species as 'Genus sp. <strain>')
+                genus = name.split()[0]
+                try:
+                    for rec in of_genus(genus):
+                        org = re.sub(r"^(uncultured|Candidatus)\s+", "", rec.get("organism") or "").split()
+                        if org and org[0].lower() == genus.lower() and fits(rec):
+                            found.append(rec)
+                except IOError as e:
+                    if not str(e).startswith("NCBI: "):
+                        failed = True
             if not found and not failed:          # by the culture-collection numbers of the type strain
                 for tok in sorted(tokens)[:6]:
                     m = ncbi._STRAIN.match(tok)
@@ -415,6 +442,8 @@ def lookup_type_genomes(datadir, records, api_key=None, progress=log):
                 progress("[%3d%%] %s: not looked up (no connection to NCBI)" % (100 * k // len(todo), name))
                 continue
             cache[norm_name(name)] = {"date": today.isoformat(), "name": name, "recs": found}
+            if not found:                         # 'no genome' is checked again sooner (new genomes appear)
+                cache[norm_name(name)]["days"] = TYPE_LOOKUP_NONE_DAYS
             progress("[%3d%%] %s: %s" % (100 * k // len(todo), name, ", ".join(
                 "%s (%s)" % (r["accession"], r["strain"] or r["type_material"]) for r in found) or "no genome"))
         os.makedirs(os.path.dirname(type_lookup_path(datadir)), exist_ok=True)
@@ -438,6 +467,9 @@ def lookup_type_genomes(datadir, records, api_key=None, progress=log):
             if is_binomial(org):
                 lin["species"] = " ".join(org.replace("Candidatus ", "").split()[:2])
                 lin["genus"] = lin["species"].split()[0]
+            else:                                 # 'Genus sp. E5': the species whose type strain it is
+                lin["species"] = name
+                lin["genus"] = name.split()[0]
             out.append(_rec("NCBI", "genome", rec["accession"], lin, vals, "NCBI type-strain lookup"))
     progress("Type-strain genomes found in NCBI: %d" % len(out))
     return out
