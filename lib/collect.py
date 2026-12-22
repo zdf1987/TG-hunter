@@ -417,6 +417,11 @@ def lookup_type_genomes(datadir, records, api_key=None, progress=log):
                     for rec in of_genus(genus):
                         org = re.sub(r"^(uncultured|Candidatus)\s+", "", rec.get("organism") or "").split()
                         if org and org[0].lower() == genus.lower() and fits(rec):
+                            # only a plain designation (E5, T2 ...) without a culture-collection number: check it
+                            if not (ncbi.strain_tokens(rec["strain"]) | ncbi.strain_tokens(rec["culture_collection"])) & tokens:
+                                rec = dict(rec, lookup_check="genus %s + strain designation %s only" % (
+                                    genus, ", ".join(sorted({x for _, x in strain_keys(rec["strain"])} & plain)) or
+                                    rec["strain"]))
                             found.append(rec)
                 except IOError as e:
                     if not str(e).startswith("NCBI: "):
@@ -461,7 +466,7 @@ def lookup_type_genomes(datadir, records, api_key=None, progress=log):
                 if v not in (None, ""):
                     vals[k] = _num(v) if isinstance(v, float) else str(v)
             vals.update(accession=rec["accession"], kind="MAG" if rec.get("mag") else "isolate",
-                        type_lookup="yes")
+                        type_lookup="yes", lookup_check=rec.get("lookup_check", ""))
             org = rec.get("organism") or ""
             lin = {"genome": rec["accession"]}
             if is_binomial(org):
@@ -966,7 +971,7 @@ def match_records(e, g):
     grecs = g["records"]
     strains = genome_strains(grecs)
     gtdb_sp = {norm_name(r["lineage"].get("species")) for r in grecs if r["source"] == "GTDB"} - {""}
-    out, ev = [], []
+    out, ev, weak = [], [], []
     for r in e["records"]:
         src = r["source"]
         if src == "GTDB":
@@ -977,9 +982,15 @@ def match_records(e, g):
             out.append(r)
             ev.append("SeqCode: type genome accession")
         elif src in ("LPSN", "SeqCode"):
-            common = strains & {x for _, x in strain_keys(r["values"].get("type_strains"))}
+            tkeys = strain_keys(r["values"].get("type_strains"))
+            common = strains & {x for _, x in tkeys}
             if common:
                 out.append(r)
+                if not common & {x for kind, x in tkeys if kind == "cc"} and not _is_type(grecs):
+                    # only a plain designation (E5, Vm1 ...), no culture-collection number and the genome is not
+                    # type material in NCBI / GTDB: may be a coincidence
+                    weak.append("CHECK: %s type strain of %s matched by strain designation %s only" % (
+                        src, r["name"], ", ".join(sorted(common))))
                 st = (r["values"].get("taxonomic_status") or "").lower()
                 if "synonym" in st or st.startswith("not"):
                     # type strain of a (heterotypic) synonym: another strain than the type strain of the name
@@ -992,7 +1003,7 @@ def match_records(e, g):
         if any(r["source"] in ("LPSN", "SeqCode") and r["values"].get("type_strains") for r in e["records"]):
             ev.append("CAUTION: type material, but its strain is not among the LPSN/SeqCode type strains – "
                       "not merged")
-    return out, "; ".join(ev)
+    return out, "; ".join(ev + weak)
 
 
 def group_by_strains(recs):
@@ -1525,7 +1536,7 @@ def build_tree(records, queries=(), ident=None, gen_sub=None, sp_sub=None, ani=N
         v, c = _values(grecs, COMMON_MAP["strain"], GENOME_PRIORITY, "strain")
         put(row, note, "core:strain", v, c)
         tm, c = _values(grecs, COMMON_MAP["type_material"], GENOME_PRIORITY)
-        matched = [x for x in ev.split("; ") if "type strain" in x or "type genome" in x]
+        matched = [x for x in ev.split("; ") if ("type strain" in x or "type genome" in x) and not x.startswith("CHECK")]
         if matched:
             n["type_found"] = True
             tm = "type strain (%s)" % ", ".join(m.replace("type strain ", "").replace("type genome ", "")
@@ -1544,7 +1555,10 @@ def build_tree(records, queries=(), ident=None, gen_sub=None, sp_sub=None, ani=N
         n50 = _num(_values(grecs, COMMON_MAP["n50"], GENOME_PRIORITY)[0])
         put(row, note, "core:assembly", "; ".join(x for x in (lvl, "%s contigs" % ctg if ctg else "",
                                                               "N50 %s" % n50 if n50 else "") if x))
-        nts = [x for x in ev.split("; ") if x and x.startswith("CAUTION")]
+        nts = [x for x in ev.split("; ") if x and x.startswith(("CAUTION", "CHECK"))]
+        lc = _src_values(grecs, "NCBI", "lookup_check")
+        if lc and not any(x.startswith("CHECK") for x in nts):
+            nts.append("CHECK: found in NCBI by %s" % lc)
         tc = _src_values(grecs, "NCBI", "taxcheck")
         if tc and not tc.startswith("OK"):
             nts.append("NCBI ANI check: " + tc)
