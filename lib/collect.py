@@ -1211,6 +1211,31 @@ def build_tree(records, queries=(), ident=None, gen_sub=None, sp_sub=None, ani=N
     taxon information is on the taxon's own row. Returns header, rows, notes, column meta, row meta."""
     taxa, genomes = integrate(records, primary)
     npri = name_priority(primary)
+    lpsn_first = (primary or "GTDB").upper() == "LPSN"
+    lpsn_sp = {norm_name(r["name"]): r for r in records if r["source"] == "LPSN" and r["rank"] == "species"}
+
+    lpsn_ts = {}
+    for r in lpsn_sp.values():
+        gen = norm_name(r["name"]).split(" ")[0]
+        for kind, x in strain_keys(r["values"].get("type_strains")):
+            lpsn_ts.setdefault(x if kind == "cc" else gen + "|" + x, []).append(r)
+
+    def correct_also(trecs, grecs):
+        """GTDB primary: other LPSN names whose type strain this genome is too - the correct name of a homotypic
+        synonym, or a name GTDB puts in another species -, shown under Other names and seen by the row filter
+        'LPSN type strains'."""
+        if lpsn_first:
+            return []
+        genera = {norm_name(x).split(" ")[0] for r in grecs for x in
+                  (r["lineage"].get("species"), r["values"].get("organism"), r["values"].get("ncbi_name")) if x}
+        genera |= {re.sub(r"_[a-z]+$", "", norm_name(r["lineage"].get("genus") or "")) for r in grecs}
+        out = []
+        for r in grecs:
+            for fld in ("strain", "culture_collection"):
+                for kind, x in strain_keys(r["values"].get(fld)):
+                    for kk in ([x] if kind == "cc" else [gn + "|" + x for gn in genera if gn]):
+                        out += [c for c in lpsn_ts.get(kk, []) if c not in trecs and c not in out]
+        return out
     from .gtdb import is_placeholder
     ident, gen_sub, sp_sub, ani = ident or {}, gen_sub or {}, sp_sub or {}, ani or {}
     labels = list(dict.fromkeys(lab for lab, _ in queries))
@@ -1454,6 +1479,10 @@ def build_tree(records, queries=(), ident=None, gen_sub=None, sp_sub=None, ani=N
         org2 = " ".join(org.replace("Candidatus ", "").split()[:2]) if org else ""
         if org2 and norm_name(org2) != norm_name(shown):
             other.append("NCBI: %s" % org)
+        also = correct_also(trecs, grecs)
+        for c in also:
+            other.append("LPSN: type strain of %s (%s)" % (c["name"], c["values"].get("taxonomic_status") or
+                                                           c["values"].get("nomenclatural_status") or "?"))
         put(row, note, "core:other_names", "; ".join(other))
         v, c = _values(grecs, COMMON_MAP["strain"], GENOME_PRIORITY, "strain")
         put(row, note, "core:strain", v, c)
@@ -1512,10 +1541,17 @@ def build_tree(records, queries=(), ident=None, gen_sub=None, sp_sub=None, ani=N
                            "no16s": _no16s(grecs),
                            "type": bool(matched) or _is_type(grecs), "head_ok": bool(matched) or rep,
                            "ts": bool(matched), "rep": rep, "ssu": seqs, "name": shown,
-                           "ts_lpsn": any(x.startswith("LPSN:") for x in matched),
+                           "ts_lpsn": any(x.startswith("LPSN:") for x in matched) or bool(also),
                            "ts_sc": any(x.startswith("SeqCode:") for x in matched),
                            # LPSN status of the name(s) whose type strain this genome is
-                           "ts_lpsn_cat": sorted({lpsn_category(r) for r in trecs if r["source"] == "LPSN"}),
+                           # LPSN primary: the status of the row's own name (what the Status column shows) when
+                           # the genome is its type strain; GTDB primary: every LPSN name it is the type strain of
+                           # (Status and Other names together)
+                           "ts_lpsn_cat": sorted({lpsn_category(r) for r in (
+                               [r for r in trecs if r["source"] == "LPSN" and norm_name(r["name"]) == norm_name(n["name"])]
+                               if lpsn_first and any(r["source"] == "LPSN" and norm_name(r["name"]) == norm_name(n["name"])
+                                                     for r in trecs)
+                               else [r for r in trecs if r["source"] == "LPSN"] + also)}),
                            # whose type strain this genome is (same key in a species = same strain)
                            "ts_key": "; ".join(sorted({("synonym " + " ".join(x.split("synonym ", 1)[1].split()[:2]))
                                                        if "type strain of synonym" in x else "name"
