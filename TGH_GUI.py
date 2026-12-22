@@ -730,8 +730,8 @@ TEXT = {
     "co_lpsn_ts_not_valid": ("Not validly published", "未合格发表"),
     "co_lpsn_ts_other": ("Others", "其他"),
     "co_primary": ("Classification followed:", "依据的分类系统："),
-    "co_primary_gtdb": ("GTDB (genomes in their GTDB species)", "GTDB（基因组归入其 GTDB 种）"),
-    "co_primary_lpsn": ("LPSN (names with standing; synonyms as own species)", "LPSN（合格名称；同义名作为独立的种）"),
+    "co_primary_gtdb": ("GTDB", "GTDB"),
+    "co_primary_lpsn": ("LPSN", "LPSN"),
     "co_primary_tip": ("Which system decides the species of the table. Species names come first from this system; "
                        "where it has none, the other system fills in.\nGTDB: each genome stands in the species of its "
                        "GTDB cluster.\nLPSN: each LPSN name, synonyms included (in their own genus), gets the genome "
@@ -4633,11 +4633,20 @@ class CollectTableDialog(QDialog):
             if "ts_lpsn_cat" not in m:
                 src = rows[k][isrc] if isrc is not None and k < len(rows) and isrc < len(rows[k]) else ""
                 m["ts_lpsn_cat"] = (["other"] if "synonym" in src else ["correct"]) if m.get("ts_lpsn") else []
+        ist = header.index("Status") if "Status" in header else None
+        for k, m in enumerate(rmeta):            # older merged tables: LPSN status of a taxon row from Status
+            if m.get("rank") in ("species", "subspecies") and "lpsn_cat" not in m:
+                stv = (rows[k][ist] if ist is not None and k < len(rows) and ist < len(rows[k]) else "").lower()
+                src = rows[k][isrc] if isrc is not None and k < len(rows) and isrc < len(rows[k]) else ""
+                m["sc"] = "SeqCode" in src
+                m["lpsn_cat"] = "" if "LPSN" not in src else "not_valid" if stv.startswith("not validly") or \
+                    stv.startswith("not pro-validly") else "correct" if stv.startswith("validly published") and \
+                    "; correct name" in stv else "other"
         r2.addWidget(QLabel(tr("co_lpsn_ts")))
         self.ts_lpsn_cb = {}
         for cat in ("correct", "not_valid", "other"):
             cb = QCheckBox(tr("co_lpsn_ts_" + cat))
-            cb.setEnabled(any(cat in (m.get("ts_lpsn_cat") or []) for m in rmeta))
+            cb.setEnabled(any(cat in (m.get("ts_lpsn_cat") or []) or m.get("lpsn_cat") == cat for m in rmeta))
             self.ts_lpsn_cb[cat] = cb
             r2.addWidget(cb)
         r2.addSpacing(10)
@@ -4832,6 +4841,13 @@ class CollectTableDialog(QDialog):
             if self.no16s.isEnabled() and not self.no16s.isChecked() and m.get("no16s") and m.get("ani") is None:
                 votes.append(False)                              # genomes without 16S (and without ANI)
             return any(votes) if votes else True
+        def name_ok(m):
+            """Species without genome: the LPSN status filters (and SeqCode) judge the row's own name."""
+            on = lambda w: w.isEnabled() and w.isChecked()
+            cats = [c for c, w in self.ts_lpsn_cb.items() if on(w)]
+            if not cats and not on(self.ts_sc):
+                return True
+            return (m.get("lpsn_cat") in cats) or (on(self.ts_sc) and bool(m.get("sc")))
         for r in range(n - 1, -1, -1):            # children come after their parent
             m = self.rmeta[r]
             rank = m.get("rank", "")
@@ -4855,7 +4871,8 @@ class CollectTableDialog(QDialog):
                         keep = text_ok(r)
                     elif not m.get("children"):     # nothing below it in the table
                         keep = text_ok(r) and (rank not in ("species", "subspecies") or
-                                               not self.empty_sp.isEnabled() or self.empty_sp.isChecked())
+                                               ((not self.empty_sp.isEnabled() or self.empty_sp.isChecked())
+                                                and name_ok(m)))
                     else:
                         keep = False
             except Exception as e:                  # never leave the view half-filtered

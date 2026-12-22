@@ -1443,7 +1443,13 @@ def build_tree(records, queries=(), ident=None, gen_sub=None, sp_sub=None, ani=N
         seqs = ssu.for_species(recs) if ssu and n["rank"] in ("species", "subspecies") and recs else []
         if seqs:
             put(row, note, "core:ssu", ssu_text(seqs))
-        return row, note, {"rank": n["rank"], "ident": best, "ssu": seqs, "name": n["name"]}
+        # LPSN status group of the row's own name (LPSN decides when the sources differ): row filter
+        # 'LPSN type strains' for species rows without genome
+        lp = [r for r in recs if r["source"] == "LPSN"]
+        own = [r for r in lp if norm_name(r["name"]) == norm_name(n["name"])] or lp
+        return row, note, {"rank": n["rank"], "ident": best, "ssu": seqs, "name": n["name"],
+                           "lpsn_cat": lpsn_category(own[0]) if own else "",
+                           "sc": any(r["source"] == "SeqCode" for r in recs)}
 
     def genome_row(code, n, g):
         e = n["entity"][1] if n["entity"] else {"records": []}
