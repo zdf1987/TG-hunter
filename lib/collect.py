@@ -442,6 +442,26 @@ def lookup_type_genomes(datadir, records, api_key=None, progress=log):
                                 failed = True
                     if found or failed:
                         break
+            if not found and not failed:
+                # a long, specific strain designation (>= LONG_DESIGNATION characters, e.g. 23ND18S-11) in any
+                # genome, whatever its name: new genera not yet in NCBI's taxonomy. Marked CHECK.
+                longs = sorted({x for kind, x in strain_keys(strains) if kind != "cc" and len(x) >= LONG_DESIGNATION})
+                for x in longs[:4]:
+                    raw = next((p.strip() for p in re.split(r"[;,=]", strains)
+                                if re.sub(r"[^A-Za-z0-9]", "", ncbi.strain_prefix(p.strip())).upper() == x), x)
+                    for taxid, _ in ncbi.DOMAINS:
+                        try:
+                            for r in api.taxon_reports([taxid], {"filters.search_text": raw}):
+                                rec = ncbi.from_report(r, "type-strain lookup")
+                                if x in ({y for _, y in strain_keys(rec["strain"])} |
+                                         {y for _, y in strain_keys(rec["culture_collection"])}):
+                                    found.append(dict(rec, lookup_check="strain designation %s only (NCBI: %s)" % (
+                                        raw, rec.get("organism") or "?")))
+                        except IOError as e:
+                            if not str(e).startswith("NCBI: "):
+                                failed = True
+                    if found or failed:
+                        break
             found = ncbi.dedup_pairs(found)
             if failed and not found:              # not cached: looked up again at the next merge
                 progress("[%3d%%] %s: not looked up (no connection to NCBI)" % (100 * k // len(todo), name))
@@ -469,10 +489,11 @@ def lookup_type_genomes(datadir, records, api_key=None, progress=log):
                         type_lookup="yes", lookup_check=rec.get("lookup_check", ""))
             org = rec.get("organism") or ""
             lin = {"genome": rec["accession"]}
-            if is_binomial(org):
+            if is_binomial(org) and norm_name(org.replace("Candidatus ", "")).split(" ")[0] == \
+                    norm_name(name).split(" ")[0]:
                 lin["species"] = " ".join(org.replace("Candidatus ", "").split()[:2])
                 lin["genus"] = lin["species"].split()[0]
-            else:                                 # 'Genus sp. E5': the species whose type strain it is
+            else:       # 'Genus sp. E5', or NCBI files it in another genus: the species whose type strain it is
                 lin["species"] = name
                 lin["genus"] = name.split()[0]
             out.append(_rec("NCBI", "genome", rec["accession"], lin, vals, "NCBI type-strain lookup"))
@@ -505,6 +526,17 @@ def acc_key(acc):
 
 def norm_name(n):
     return re.sub(r"\s+", " ", (n or "").replace("Candidatus ", "").replace('"', "")).strip().lower()
+
+
+LONG_DESIGNATION = 5      # a strain designation this long matches across genera too (marked CHECK)
+
+
+def lookup_keys(kind, x, genera):
+    """Index keys of a strain key: culture-collection numbers alone; other designations with the genus, and also
+    alone when they are long enough to be specific (e.g. 23ND18S11, not E5)."""
+    if kind == "cc":
+        return [x]
+    return [gn + "|" + x for gn in genera if gn] + (["*|" + x] if len(x) >= LONG_DESIGNATION else [])
 
 
 def strain_keys(text):
@@ -650,8 +682,10 @@ def integrate(records, primary="LPSN"):
         if "synonym" in st or st.startswith("not"):
             continue
         genus = norm_name(r["name"]).split(" ")[0]
-        for _, k in strain_keys(r["values"].get("type_strains")):
+        for kind, k in strain_keys(r["values"].get("type_strains")):
             named_type.setdefault((genus, k), set()).add(i)
+            if kind == "cc" or len(k) >= LONG_DESIGNATION:     # also in another genus (new genera; CHECK)
+                named_type.setdefault(("*", k), set()).add(i)
     type_elsewhere = {}
     for r in genome_recs:
         if r["source"] != "GTDB":
@@ -663,7 +697,7 @@ def integrate(records, primary="LPSN"):
         genus = re.sub(r"_[a-z]+$", "", norm_name(sp).split(" ")[0])
         hits = set()
         for _, k in strain_keys("; ".join(str(r["values"].get(x) or "") for x in ("strain", "culture_collection"))):
-            hits |= named_type.get((genus, k), set())
+            hits |= named_type.get((genus, k), set()) or named_type.get(("*", k), set())
         if not hits:
             continue
         if is_placeholder(sp) and len({norm_name(taxa_recs[i]["name"]) for i in hits}) == 1:
@@ -714,9 +748,9 @@ def integrate(records, primary="LPSN"):
                     continue
                 genus = norm_name(r["name"]).split(" ")[0]
                 for kind, x in strain_keys(r["values"].get("type_strains")):
-                    kk = x if kind == "cc" else genus + "|" + x
-                    if key not in lpsn_ts.get(kk, []):
-                        lpsn_ts.setdefault(kk, []).append(key)
+                    for kk in lookup_keys(kind, x, [genus]):
+                        if key not in lpsn_ts.get(kk, []):
+                            lpsn_ts.setdefault(kk, []).append(key)
     genomes = []
     for k, recs in gu.items():
         g = {"key": k, "records": recs, "taxon": None}
@@ -728,7 +762,7 @@ def integrate(records, primary="LPSN"):
             for r in recs:
                 for fld in ("strain", "culture_collection"):
                     for kind, x in strain_keys(r["values"].get(fld)):
-                        for kk in ([x] if kind == "cc" else [gn + "|" + x for gn in genera if gn]):
+                        for kk in lookup_keys(kind, x, genera):
                             hits += [t for t in lpsn_ts.get(kk, []) if t not in hits]
             if hits:
                 # the entity of the correct name first (it holds the other sources), then synonyms
@@ -963,6 +997,14 @@ def _own_name(grecs):
     return ""
 
 
+def genome_genera(grecs):
+    """Genus names the sources give a genome (GTDB suffixes _A removed)."""
+    out = {norm_name(re.sub(r"^(uncultured|Candidatus)\s+", "", x, flags=re.I)).split(" ")[0] for r in grecs for x in
+           (r["lineage"].get("species"), r["values"].get("organism"), r["values"].get("ncbi_name")) if x}
+    out |= {re.sub(r"_[a-z]+$", "", norm_name(r["lineage"].get("genus") or "")) for r in grecs}
+    return {x for x in out if x}
+
+
 def match_records(e, g):
     """Taxon records of a species that belong to this genome, and the evidence. Only accession numbers and strain
     designations count: GTDB species record = the genome is in this GTDB species; SeqCode = its type genome
@@ -986,11 +1028,15 @@ def match_records(e, g):
             common = strains & {x for _, x in tkeys}
             if common:
                 out.append(r)
-                if not common & {x for kind, x in tkeys if kind == "cc"} and not _is_type(grecs):
-                    # only a plain designation (E5, Vm1 ...), no culture-collection number and the genome is not
-                    # type material in NCBI / GTDB: may be a coincidence
-                    weak.append("CHECK: %s type strain of %s matched by strain designation %s only" % (
-                        src, r["name"], ", ".join(sorted(common))))
+                if not common & {x for kind, x in tkeys if kind == "cc"}:
+                    # only a plain designation (E5, 23ND18S-11 ...), no culture-collection number: a check is advised
+                    # when the genome is not type material in NCBI / GTDB, or its genus is another one
+                    other = genome_genera(grecs) and norm_name(r["name"]).split(" ")[0] not in genome_genera(grecs)
+                    if other or not _is_type(grecs):
+                        weak.append("CHECK: %s type strain of %s matched by strain designation %s only%s" % (
+                            src, r["name"], ", ".join(sorted(common)),
+                            " (genome named %s)" % _own_name(grecs) if other and _own_name(grecs) else
+                            " (another genus)" if other else ""))
                 st = (r["values"].get("taxonomic_status") or "").lower()
                 if "synonym" in st or st.startswith("not"):
                     # type strain of a (heterotypic) synonym: another strain than the type strain of the name
@@ -1261,7 +1307,8 @@ def build_tree(records, queries=(), ident=None, gen_sub=None, sp_sub=None, ani=N
     for r in lpsn_sp.values():
         gen = norm_name(r["name"]).split(" ")[0]
         for kind, x in strain_keys(r["values"].get("type_strains")):
-            lpsn_ts.setdefault(x if kind == "cc" else gen + "|" + x, []).append(r)
+            for kk in lookup_keys(kind, x, [gen]):
+                lpsn_ts.setdefault(kk, []).append(r)
 
     def correct_also(trecs, grecs):
         """GTDB primary: other LPSN names whose type strain this genome is too - the correct name of a homotypic
@@ -1276,7 +1323,7 @@ def build_tree(records, queries=(), ident=None, gen_sub=None, sp_sub=None, ani=N
         for r in grecs:
             for fld in ("strain", "culture_collection"):
                 for kind, x in strain_keys(r["values"].get(fld)):
-                    for kk in ([x] if kind == "cc" else [gn + "|" + x for gn in genera if gn]):
+                    for kk in lookup_keys(kind, x, genera):
                         out += [c for c in lpsn_ts.get(kk, []) if c not in trecs and c not in out]
         return out
     from .gtdb import is_placeholder
