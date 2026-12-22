@@ -316,7 +316,8 @@ def records_from_ncbi(datadir, accessions, label, reports=None):
 
 # ---------------------------------------------------------------- type-strain genomes missing from the sources
 TYPE_LOOKUP_DAYS = 30
-TYPE_LOOKUP_NONE_DAYS = 7      # a "no genome" answer is checked again after a week
+TYPE_LOOKUP_NONE_DAYS = 7
+TYPE_LOOKUP_VERSION = 2       # answers of older lookup methods (before genus / long-designation search) are redone      # a "no genome" answer is checked again after a week
 GENUS_LOOKUP_MAX = 5000        # genomes read per genus when the species name is not in NCBI
 
 
@@ -366,7 +367,8 @@ def lookup_type_genomes(datadir, records, api_key=None, progress=log):
     except (OSError, ValueError):
         cache = {}
     today = datetime.date.today()
-    todo = [t for t in targets if not (norm_name(t[0]) in cache and (
+    todo = [t for t in targets if not (norm_name(t[0]) in cache and
+                                       cache[norm_name(t[0])].get("v", 1) >= TYPE_LOOKUP_VERSION and (
         today - datetime.date.fromisoformat(cache[norm_name(t[0])]["date"])).days <
         cache[norm_name(t[0])].get("days", TYPE_LOOKUP_DAYS if cache[norm_name(t[0])].get("recs") else
                                    TYPE_LOOKUP_NONE_DAYS))]
@@ -466,7 +468,8 @@ def lookup_type_genomes(datadir, records, api_key=None, progress=log):
             if failed and not found:              # not cached: looked up again at the next merge
                 progress("[%3d%%] %s: not looked up (no connection to NCBI)" % (100 * k // len(todo), name))
                 continue
-            cache[norm_name(name)] = {"date": today.isoformat(), "name": name, "recs": found}
+            cache[norm_name(name)] = {"date": today.isoformat(), "name": name, "recs": found,
+                                      "v": TYPE_LOOKUP_VERSION}
             if not found:                         # 'no genome' is checked again sooner (new genomes appear)
                 cache[norm_name(name)]["days"] = TYPE_LOOKUP_NONE_DAYS
             progress("[%3d%%] %s: %s" % (100 * k // len(todo), name, ", ".join(
