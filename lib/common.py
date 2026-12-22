@@ -10,7 +10,7 @@ import urllib.parse
 import urllib.request
 
 VERSION = "1.0"
-BUILD = "2026-12-22 10:10"
+BUILD = "2026-12-22 10:30"
 USER_AGENT = "TG-hunter/%s (type-strain genome collector; +https://github.com/zdf1987)" % VERSION
 
 # LPSN categories from top to bottom. RANKS are the ones TG-hunter shows and offers; the others

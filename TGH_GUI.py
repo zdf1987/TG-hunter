@@ -468,7 +468,12 @@ TEXT = {
                   "还没有 16S 库：请用“构建 / 更新…”建库。"),
     "id_build_lib": ("Build / update…", "构建 / 更新…"),
     "id_lib_known": ("The libraries of this folder are already in the list.", "这个文件夹里的库已经在列表中了。"),
-    "bl_title": ("Build or update a 16S library", "构建或更新 16S 库"),
+    "bl_title": ("Build or update 16S libraries", "构建或更新 16S 库"),
+    "bl_intro": ("Tick the libraries to build; they are built one after the other.",
+                 "勾选要构建的库，将按顺序逐个构建。"),
+    "bl_none": ("Tick at least one library.", "请至少勾选一个库。"),
+    "bl_summary": ("16S libraries: %s", "16S 库：%s"),
+    "bl_ok": ("done", "完成"), "bl_failed": ("failed", "失败"), "bl_skipped": ("not started", "未开始"),
     "bl_gtdb": ("GTDB: one 16S per GTDB species (recommended)", "GTDB：每个 GTDB 种一条 16S（推荐）"),
     "bl_gtdb_tip": ("Builds the local GTDB index first if there is none (~330 MB download), then downloads the 16S "
                     "file of the same release (~1.5 GB unpacked, deleted afterwards). Run again after a new GTDB "
@@ -907,22 +912,28 @@ def open_url(url):
 
 
 class BuildLibraryDialog(QDialog):
-    """Choose what 16S library to build; self.args = TGH_Build16S.py arguments (after --datadir)."""
+    """Choose the 16S libraries to build (several at once, built one after the other);
+    self.jobs = list of TGH_Build16S.py argument lists (after --datadir)."""
 
-    def __init__(self, parent):
+    def __init__(self, parent, settings=None):
         super().__init__(parent)
         self.setWindowTitle(tr("bl_title"))
-        self.args = None
+        self.settings = settings
+        self.jobs = []
         lay = QVBoxLayout(self)
+        lay.addWidget(QLabel(tr("bl_intro")))
         self.kind = {}
-        grp = QButtonGroup(self)
+        try:
+            last = json.loads(settings.value("ident/build_libs", "null") or "null") if settings else None
+        except Exception:
+            last = None
         for k in ("gtdb", "ncbi", "custom", "ltp"):
-            rb = QRadioButton(tr("bl_" + k))
+            cb = QCheckBox(tr("bl_" + k))
             if k in ("gtdb", "ncbi"):
-                rb.setToolTip(tr("bl_%s_tip" % k))
-            grp.addButton(rb)
-            self.kind[k] = rb
-            lay.addWidget(rb)
+                cb.setToolTip(tr("bl_%s_tip" % k))
+            cb.setChecked(k in (last if isinstance(last, list) else ("gtdb", "ncbi")))
+            self.kind[k] = cb
+            lay.addWidget(cb)
             if k == "gtdb":
                 h = QHBoxLayout()
                 h.addSpacing(24)
@@ -952,20 +963,19 @@ class BuildLibraryDialog(QDialog):
             elif k == "ltp":
                 g = QGridLayout()
                 g.setColumnMinimumWidth(0, 24)
+                self.ltp_fa, self.ltp_csv = QLineEdit(), QLineEdit()
+                for i, (lab, ed, filt) in enumerate((("bl_fasta", self.ltp_fa, "FASTA (*.fasta *.fa *.fna *.gz);;*"),
+                                                     ("bl_csv", self.ltp_csv, "CSV (*.csv *.tsv);;*"))):
+                    bb = QPushButton("…")
+                    bb.clicked.connect(lambda _=False, e=ed, f=filt: self.pick_one(e, f))
+                    g.addWidget(QLabel(tr(lab)), i, 1)
+                    g.addWidget(ed, i, 2)
+                    g.addWidget(bb, i, 3)
                 link = QLabel(tr("bl_ltp_link"))
                 link.setOpenExternalLinks(True)
                 link.setWordWrap(True)
                 g.addWidget(link, 2, 1, 1, 3)
-                self.ltp_fa, self.ltp_csv = QLineEdit(), QLineEdit()
-                for i, (lab, ed, filt) in enumerate((("bl_fasta", self.ltp_fa, "FASTA (*.fasta *.fa *.fna *.gz);;*"),
-                                                     ("bl_csv", self.ltp_csv, "CSV (*.csv *.tsv);;*"))):
-                    b = QPushButton("…")
-                    b.clicked.connect(lambda _=False, e=ed, f=filt: self.pick_one(e, f))
-                    g.addWidget(QLabel(tr(lab)), i, 1)
-                    g.addWidget(ed, i, 2)
-                    g.addWidget(b, i, 3)
                 lay.addLayout(g)
-        self.kind["gtdb"].setChecked(True)
         bb = QHBoxLayout()
         bb.addStretch(1)
         ok = QPushButton(tr("bl_build"))
@@ -976,12 +986,13 @@ class BuildLibraryDialog(QDialog):
         bb.addWidget(ok)
         bb.addWidget(cancel)
         lay.addLayout(bb)
-        self.resize(560, self.sizeHint().height())
+        self.resize(600, self.sizeHint().height())
 
     def pick_fasta(self):
         fs, _ = QFileDialog.getOpenFileNames(self, "", "", "FASTA (*.fasta *.fa *.fna *.fas *.gz);;*")
         if fs:
             self.files.setText("; ".join(fs))
+            self.kind["custom"].setChecked(True)
             if not self.name.text():
                 self.name.setText(os.path.splitext(os.path.basename(fs[0]))[0].replace(".fasta", "").replace(".fna", ""))
 
@@ -989,27 +1000,37 @@ class BuildLibraryDialog(QDialog):
         f, _ = QFileDialog.getOpenFileName(self, "", "", filt)
         if f:
             edit.setText(f)
+            self.kind["ltp"].setChecked(True)
 
     def accept_args(self):
-        if self.kind["gtdb"].isChecked():
-            self.args = ["gtdb", "--mirror", self.mirror.currentData()]
-        elif self.kind["ncbi"].isChecked():
-            self.args = ["ncbi"]
-        elif self.kind["custom"].isChecked():
+        jobs = []
+        on = [k for k, cb in self.kind.items() if cb.isChecked()]
+        if not on:
+            QMessageBox.warning(self, "TG-hunter", tr("bl_none"))
+            return
+        if "gtdb" in on:
+            jobs.append(["gtdb", "--mirror", self.mirror.currentData()])
+        if "ncbi" in on:
+            jobs.append(["ncbi"])
+        if "custom" in on:
             fs = [x.strip() for x in self.files.text().split(";") if x.strip()]
             if not fs:
                 QMessageBox.warning(self, "TG-hunter", tr("bl_need"))
                 return
-            self.args = ["custom"] + [a for f in fs for a in ("-i", f)]
+            job = ["custom"] + [a for f in fs for a in ("-i", f)]
             if self.name.text().strip():
-                self.args += ["--name", self.name.text().strip()]
+                job += ["--name", self.name.text().strip()]
             if self.type_all.isChecked():
-                self.args.append("--type-all")
-        else:
+                job.append("--type-all")
+            jobs.append(job)
+        if "ltp" in on:
             if not (self.ltp_fa.text().strip() and self.ltp_csv.text().strip()):
                 QMessageBox.warning(self, "TG-hunter", tr("bl_need"))
                 return
-            self.args = ["ltp", "--fasta", self.ltp_fa.text().strip(), "--csv", self.ltp_csv.text().strip()]
+            jobs.append(["ltp", "--fasta", self.ltp_fa.text().strip(), "--csv", self.ltp_csv.text().strip()])
+        if self.settings is not None:
+            self.settings.setValue("ident/build_libs", json.dumps(on))
+        self.jobs = jobs
         self.accept()
 
 
@@ -3322,13 +3343,21 @@ class IdentTab(BaseTab):
         if self.runner.running():
             QMessageBox.information(self, "TG-hunter", tr("running"))
             return
-        dlg = BuildLibraryDialog(self)
-        if dlg.exec() != QDialog.DialogCode.Accepted or not dlg.args:
+        dlg = BuildLibraryDialog(self, self.settings)
+        if dlg.exec() != QDialog.DialogCode.Accepted or not dlg.jobs:
             return
+        self._lib_jobs, self._lib_done = list(dlg.jobs), []
+        self.next_library()
+
+    def next_library(self):
+        """Build the next library of the queue (one after the other)."""
+        job = self._lib_jobs.pop(0)
+        self._lib_current = {"gtdb": "GTDB", "ncbi": "NCBI", "ltp": "LTPlus"}.get(job[0]) or \
+            (job[job.index("--name") + 1] if "--name" in job else tr("bl_custom"))
         args = ["--datadir", self.datadir_path()]
         if self.blast.text():
             args += ["--blast-bin", self.blast.text()]
-        args += dlg.args
+        args += job
         self._next = "build16s"
         argv = script_cmd("build16s", "TGH_Build16S.py") + args
         self._shown = "python3 TGH_Build16S.py " + " ".join(quote(a) for a in args)
@@ -3406,6 +3435,7 @@ class IdentTab(BaseTab):
 
     def on_finished(self, rc, stopped):
         self.btn_stop2.setEnabled(False)
+        self._last_rc, self._last_stopped = rc, stopped
         super().on_finished(rc, stopped)
 
     def fetch(self):
@@ -3436,7 +3466,17 @@ class IdentTab(BaseTab):
     def after_run(self):
         step, self._next = self._next, None
         if step == "build16s":
+            rc, stopped = getattr(self, "_last_rc", 0), getattr(self, "_last_stopped", False)
+            self._lib_done.append((self._lib_current, tr("bl_ok") if rc == 0 and not stopped else tr("bl_failed")))
+            if stopped:
+                self._lib_done += [(j[0], tr("bl_skipped")) for j in self._lib_jobs]
+                self._lib_jobs = []
+            if self._lib_jobs:                      # a failed library does not stop the others
+                QTimer.singleShot(300, self.next_library)
+                return
             self.fill_libraries()
+            if len(self._lib_done) > 1:
+                self.log.feed("\n" + tr("bl_summary", ", ".join("%s: %s" % d for d in self._lib_done)) + "\n")
             return
         new = [d for d in nearest.list_analyses(self.datadir_path()) if os.path.basename(d) not in self._before] \
             if hasattr(self, "_before") else []
