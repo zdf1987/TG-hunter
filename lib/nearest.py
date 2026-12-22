@@ -1,4 +1,4 @@
-"""Identification module (round 1): 16S rRNA of new genomes / sequences against the 16S libraries.
+"""Identification module (round 1): 16S rRNA genes of new genomes / 16S rRNA gene sequences against the 16S libraries.
 
 Input units: a genome FASTA (16S extracted), a 16S FASTA record, or a line "name <tab|,|:> identity" (genome
 accession, Latin name or GTDB placeholder + 16S identity of the closest relative; no search, conclusion only).
@@ -1163,7 +1163,7 @@ def conclude_round2(res, an):
 
 def status_zh(res):
     st = res.get("status") or ""
-    sugg = "建议先用 16S 序列在 NCBI 的 nr 库和基因组数据库中检索，获得大致分类地位后再用 TG-hunter 下载参考基因组"
+    sugg = "建议先用 16S rRNA 基因序列在 NCBI 的 nr 库和基因组数据库中检索，获得大致分类地位后再用 TG-hunter 下载参考基因组"
     if st.startswith("identity <"):
         return "一致性低于 %.1f%%：搜索量大且结果不确定；如仍要搜索，请选择科、目、纲或门。%s。" % (THRESHOLDS[1][1], sugg)
     if "new genomes (>" in st:

@@ -813,7 +813,7 @@ def ssu_lists_near(path):
 
 def extract_16s(entries, outfile, datadir, fields=("species", "strain"), sep="_", all_copies=False,
                 separate=False, use_lpsn=True, from_genomes=True, blast_bin=None, api_key=None, progress=log):
-    """16S rRNA sequences of the entries into one FASTA (outfile) [+ one file per entry], manifest and failed lists.
+    """16S rRNA gene sequences of the entries into one FASTA (outfile) [+ one file per entry], manifest and failed lists.
     Order of sources: 16S accession in the table; 16S list of page 3.0 (Merged No.); 16S libraries and step-2
     extractions (by genome accession, by species + type strain); LPSN type strain 16S (higher taxa: type genus >
     type species > type strain); 16S extracted from the genome (local, else downloaded)."""

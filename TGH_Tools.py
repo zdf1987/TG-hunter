@@ -18,7 +18,7 @@
 
   python3 TGH_Tools.py 16s -t table.tsv [-n "Aerococcus viridans"] -o out/16S.fasta [--name ... | --template ...]
                        [--all-copies] [--separate] [--no-lpsn] [--no-genomes]
-      16S rRNA sequences: 16S accession in the table, page-3.0 16S list, local 16S libraries, LPSN type strain 16S
+      16S rRNA gene sequences: 16S accession in the table, page-3.0 16S list, local 16S libraries, LPSN type strain 16S
       (higher taxa: type genus > type species > type strain), else extracted from the genome.
 
   python3 TGH_Tools.py rename -t names.tsv --from "Genome accession" --to "Species-Strain" -f tree.nwk [-f ...]

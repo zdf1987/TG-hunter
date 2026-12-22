@@ -1,4 +1,4 @@
-"""16S rRNA libraries of TG-hunter (built by TGH_Build16S.py, used by the Identification module).
+"""16S rRNA gene libraries of TG-hunter (built by TGH_Build16S.py, used by the Identification module).
 
 A library is a folder with
   16S.fna            sequences; header: >ID species|type|length  (type = 'type' or '-')

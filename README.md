@@ -10,7 +10,7 @@ English / 中文 interface · Windows, macOS, Linux · every step also available
 
 | Page | Purpose |
 |---|---|
-| 1.0 Identification | identify genomes / 16S sequences against local 16S libraries; find NCBI genomes not yet in GTDB; search the related taxa |
+| 1.0 Identification | identify genomes / 16S rRNA gene sequences against local 16S libraries; find NCBI genomes not yet in GTDB; search the related taxa |
 | 2.1 LPSN · 2.2 SeqCode · 2.3 GTDB | collect a taxon (all names, status, type strains, genomes); select and export (TSV / Excel) |
 | 3.0 Collect genomes | merge everything into one table arranged by classification; filters; ANI for genomes without 16S; download genomes |
 | Toolbox | genome sequence retrieval · 16S rRNA gene sequence retrieval · ANI matrix / one vs. many · name replacement in trees, alignments and tables |
@@ -74,7 +74,7 @@ the programs for Windows, macOS (Apple silicon and Intel) and Linux with PyInsta
 
 ## Data sources
 
-LPSN (CC BY-NC 4.0), SeqCode Registry (CC BY 4.0), GTDB, NCBI, LTPlus. Please cite the sources you use (see the
+LPSN (CC BY-SA 4.0), SeqCode Registry (CC BY 4.0), GTDB, NCBI, LTPlus. Please cite the sources you use (see the
 manual, chapter "Data sources and citation").
 
 ## License

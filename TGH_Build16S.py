@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""TG-hunter - build the light-weight 16S rRNA libraries used by the Identification module.
+"""TG-hunter - build the light-weight 16S rRNA gene libraries used by the Identification module.
 (Command line only; the GUI only selects libraries. Needs BLAST+ (makeblastdb) for the BLAST database.)
 
-gtdb:  one 16S sequence per GTDB species, from ssu_all of the GTDB release of the local GTDB index
+gtdb:  one 16S rRNA gene sequence per GTDB species, from ssu_all of the GTDB release of the local GTDB index
        (the index is built first if there is none)
        (run TGH_GTDB.py local first). The representative genome's longest 16S is used if it is at least
        --full-length (1200 bp); otherwise the longest 16S of another genome of the species is used (genomes
@@ -10,7 +10,7 @@ gtdb:  one 16S sequence per GTDB species, from ssu_all of the GTDB release of th
        length). Sequences shorter than --min-length (400 bp) are never used; species without such a sequence
        are listed in build_report.tsv. ssu_all (~1.5 GB unpacked) is downloaded and deleted afterwards
        (--keep-files keeps it; --ssu-file uses a file you already have).
-ncbi:  NCBI RefSeq 16S rRNA sequences of type material (Bacteria + Archaea, RefSeq Targeted Loci).
+ncbi:  NCBI RefSeq 16S rRNA gene sequences of type material (Bacteria + Archaea, RefSeq Targeted Loci).
 custom: your own 16S FASTA file(s) (.fna/.fasta, .gz allowed) -> one library (or one per file with --separate).
        Header: >ID description; the species is taken from the description (first two words) unless a
        metadata table (--meta, TSV with column id and any of species, type, genome, strain, taxonomy) gives it.
@@ -327,7 +327,7 @@ def build_custom(args):
         params = {"input files": ", ".join(os.path.basename(p) for p in files), "min_length": args.min_length,
                   "metadata table": os.path.basename(args.meta) if args.meta else "none",
                   "all sequences marked as type strains": "yes" if args.type_all else "no"}
-        extra = {"description": args.description or "User-provided 16S rRNA sequences.",
+        extra = {"description": args.description or "User-provided 16S rRNA gene sequences.",
                  "terms": "Provided by the user."}
         ssu16s.write_library(folder, records, name, datetime.date.today().isoformat(), params, None,
                              args.blast_bin, log, extra)
@@ -464,7 +464,7 @@ def build_ltp(args):
               "min_length": args.min_length, "entries": "all (type strains flagged from 'type strain')",
               "files checked": "%d only in FASTA, %d only in table, %d length differences > 20 bp" % (
                   len(only_fa), len(only_cs), len(diff))}
-    extra = {"description": "LTPlus of the All-Species Living Tree Project (LTP): 16S rRNA sequences of the "
+    extra = {"description": "LTPlus of the All-Species Living Tree Project (LTP): 16S rRNA gene sequences of the "
                             "type strains of all validly published species plus further sequences (genomes, "
                             "isolates, environmental). Type strains are flagged.",
              "terms": "LTP / LTPlus: see https://bioinfo.uib.es/ltp/ for terms of use and citation "
@@ -512,7 +512,7 @@ def main(argv=None):
     ap.add_argument("--version", action="version", version="TG-hunter %s (build %s)" % (VERSION, BUILD))
     ap.add_argument("--datadir", default=DEFAULT_DATA, help="TG-hunter data folder (default: %(default)s)")
     ap.add_argument("--out", help="folder for the libraries (default: <datadir>/databases/16S)")
-    ap.add_argument("--min-length", type=int, default=400, help="shortest 16S sequence used (default: 400)")
+    ap.add_argument("--min-length", type=int, default=400, help="shortest 16S rRNA gene sequence used (default: 400)")
     ap.add_argument("--blast-bin", help="folder of the BLAST+ programs (default: search PATH)")
     ap.add_argument("--keep-files", action="store_true", help="keep downloaded files")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -523,7 +523,7 @@ def main(argv=None):
     g.add_argument("--gtdb-index", help="GTDB index (default: <datadir>/databases/GTDB/gtdb.sqlite)")
     g.add_argument("--mirror", choices=["au", "dk"], default="au", help="GTDB server (default: au)")
     g.set_defaults(func=build_gtdb)
-    n = sub.add_parser("ncbi", help="NCBI RefSeq 16S rRNA of type material")
+    n = sub.add_parser("ncbi", help="NCBI RefSeq 16S rRNA gene sequences of type material")
     n.set_defaults(func=build_ncbi)
     c = sub.add_parser("custom", help="library from your own 16S FASTA file(s)")
     c.add_argument("-i", "--input", action="append", help="FASTA file (.gz allowed); repeat for several")

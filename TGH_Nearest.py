@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""TG-hunter - Identification: find the closest type strains of new genomes or 16S rRNA sequences.
-Only 16S rRNA is compared (BLAST+ needed); libraries are built with TGH_Build16S.py.
+"""TG-hunter - Identification: find the closest type strains of new genomes or 16S rRNA gene sequences.
+Only 16S rRNA gene sequences are compared (BLAST+ needed); libraries are built with TGH_Build16S.py.
 
-Round 1 (run): 16S genes are located in genomes (>= 400 bp), all 16S sequences are searched in the selected
+Round 1 (run): 16S genes are located in genomes (>= 400 bp), all 16S rRNA gene sequences are searched in the selected
        libraries (top 100 hits per library kept; the results file shows, per input, the conclusion and
        the top 30 hits), the overlap of hits between the inputs is computed. Conclusions:
          >= 99.8 %      probably this species (confirm with ANI)
@@ -15,10 +15,10 @@ Round 2 (round2): NCBI genomes of the same taxon that are not in GTDB; their 16S
        Search scope by the identity to the closest species with a standing name:
          >= 99.8 % species (--strict: genus); 98.65-99.8 % genus (family); 94.5-98.65 % family (order);
          < 94.5 % only with --distant-rank family|order|class|phylum. More than 100 new genomes: only with --yes.
-       Inputs without a 16S sequence (name + identity) are not used in round 2.
+       Inputs without a 16S rRNA gene sequence (name + identity) are not used in round 2.
        Every genome checked is recorded (data/databases/genomes/genome_info.tsv, with its longest 16S) and not
        downloaded again; --keep-genomes also keeps the genome FASTA files.
-       The extracted 16S sequences are kept apart; addlib adds them to the library NCBI_new_genomes.
+       The extracted 16S rRNA gene sequences are kept apart; addlib adds them to the library NCBI_new_genomes.
 
 Output: data/results/Identification/<prefix>/<prefix>_NN_<keyword>.<ext>; prefix = input file name, or
 job_<n>taxa_<date> for several inputs.
@@ -188,7 +188,7 @@ def cmd_addlib(args):
     an = nearest.Analysis.load(find_analysis(args.datadir, args.input))
     st = (an.state.get("round2") or {}).get("staging")
     if not st or not os.path.isdir(st):
-        log("Nothing to add (no staged 16S sequences for %s)." % an.state["prefix"])
+        log("Nothing to add (no staged 16S rRNA gene sequences for %s)." % an.state["prefix"])
         return 1
     lib, n, total = nearest.add_to_library(args.datadir, st, args.blast_bin)
     an.state["round2"]["staging"] = None

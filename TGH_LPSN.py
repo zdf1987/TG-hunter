@@ -98,6 +98,11 @@ def cmd_fetch(args):
         backend = core.WebBackend(cache, delay=args.delay, refresh=args.refresh, offline=args.offline,
                                   csv=csv, bottom=args.bottom)
     log("TG-hunter %s (build %s) - LPSN fetch (source: %s)" % (VERSION, BUILD, source))
+    if (source == "web" or (source == "api" and args.web_supplement)) and not os.environ.get("TGH_NO_LPSN_NOTICE"):
+        log("NOTE: TG-hunter has not (yet) obtained LPSN's permission for automated access to its web pages; "
+            "LPSN's terms allow automated download only through the API and the download file, or with the "
+            "maintainers' permission (https://lpsn.dsmz.de/text/copyright). Use the web pages sparingly, for your "
+            "own research, and cite LPSN (CC BY-SA 4.0).")
     done = []
     for q in split_list(args.taxon):
         log("== %s" % q)

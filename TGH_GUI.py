@@ -303,13 +303,13 @@ TEXT = {
                      "representative species and genome.",
                      "最高级：表格从这一级开始，程序会根据本地索引自动设定。\n\n最低级：选“全部基因组”会列出每个种簇的所有基因组"
                      "（任务 2 的基因组筛选需要它）；选种或更高级，表格更短。种以上的类群总会给出代表种和代表基因组。"),
-    "h_source": ("LPSN web pages: no account needed; one page per taxon (about 1 per second).\n\nLPSN API: "
-                 "faster for large taxa; needs your free LPSN account (button 'LPSN account…'). The API holds only "
-                 "validly published names; species and subspecies that are not validly published are added from "
-                 "the LPSN download file (CSV), downloaded automatically with the same account.",
-                 "LPSN 网页：不需要账号；每个类群读取一个页面（约每秒一个）。\n\nLPSN API：类群大时更快；需要你的免费 LPSN 账号"
-                 "（“LPSN 账号…”按钮）。API 只有合格发表的名称，未合格发表的种和亚种从 LPSN 下载文件（CSV）补充，"
-                 "该文件会用同一账号自动下载。"),
+    "h_source": ("LPSN API (recommended): faster for large taxa; needs your free LPSN account (button 'LPSN "
+                 "account…'). The API holds only validly published names; species and subspecies that are not "
+                 "validly published are added from the LPSN download file (CSV), downloaded automatically with the "
+                 "same account.\n\nLPSN web pages: no account needed; one page per taxon (about 1 per second).",
+                 "LPSN API（推荐）：类群大时更快；需要你的免费 LPSN 账号（“LPSN 账号…”按钮）。API 只有合格发表的名称，"
+                 "未合格发表的种和亚种从 LPSN 下载文件（CSV）补充，该文件会用同一账号自动下载。\n\nLPSN 网页：不需要"
+                 "账号；每个类群读取一个页面（约每秒一个）。"),
     "h_api_only": ("Use only the names of the API (validly published names) and do not add the other names from the "
                    "LPSN download file. Names that were never validly published are then missing.",
                    "只用 API 里的名称（合格发表的名称），不从 LPSN 下载文件补充其他名称。未合格发表的名称会缺失。"),
@@ -412,14 +412,14 @@ TEXT = {
     "about_text": ("TG-hunter %s (GUI %s) – Taxonomy-based Genome Hunter\nCollects related taxa, type strains, 16S rRNA "
                    "genes and genomes from LPSN, SeqCode, GTDB and NCBI.\n\nFree software under the GNU General "
                    "Public License v3.0 (GPL-3.0); no warranty.\nhttps://github.com/zdf1987/TG-hunter\n"
-                   "LPSN data: https://lpsn.dsmz.de (CC BY-NC 4.0).",
+                   "LPSN data: https://lpsn.dsmz.de (CC BY-SA 4.0).",
                    "TG-hunter %s（GUI %s）– 基于分类的基因组汇集工具\n从 LPSN、SeqCode、GTDB 和 NCBI 收集近缘类群、模式菌株、"
                    "16S rRNA 基因和基因组。\n\n自由软件，按 GNU 通用公共许可证第 3 版（GPL-3.0）发布；不提供任何担保。\n"
-                   "https://github.com/zdf1987/TG-hunter\nLPSN 数据：https://lpsn.dsmz.de（CC BY-NC 4.0）。"),
+                   "https://github.com/zdf1987/TG-hunter\nLPSN 数据：https://lpsn.dsmz.de（CC BY-SA 4.0）。"),
     # ---- Identification page
     "tab_ident": ("1.0 Identification", "1.0 鉴定"),
-    "id_subtitle": ("Find related type strains and genomes from a genome or a 16S rRNA sequence.",
-                    "从基因组或 16S rRNA 序列寻找近缘模式菌株和基因组。"),
+    "id_subtitle": ("Find related type strains and genomes from a genome or a 16S rRNA gene sequence.",
+                    "从基因组或 16S rRNA 基因序列寻找近缘模式菌株和基因组。"),
     "id_input": ("Input:", "输入："),
     "id_input_ph": ("FASTA, accessions (GCF_…, NR_…),\n'name, identity' lines or files.\nOne entry per line (see ?).",
                     "FASTA、登录号（GCF_…、NR_…）、\n'名称, 一致性'或文件。\n每行一条（详见 ?）。"),
@@ -483,9 +483,9 @@ TEXT = {
                     "如果还没有本地 GTDB 索引，会先建索引（下载约 330 MB），再下载同一版本的 16S 文件（解压后约 1.5 GB，"
                     "建库后删除）。GTDB 发布新版本后再运行一次即可更新。"),
     "bl_ncbi": ("NCBI: 16S of type material (RefSeq)", "NCBI：模式材料的 16S（RefSeq）"),
-    "bl_ncbi_tip": ("RefSeq 16S rRNA sequences of type material of Bacteria and Archaea (small download).",
-                    "细菌和古菌模式材料的 RefSeq 16S rRNA 序列（下载量小）。"),
-    "bl_custom": ("My own 16S sequences (FASTA)", "自己的 16S 序列（FASTA）"),
+    "bl_ncbi_tip": ("RefSeq 16S rRNA gene sequences of type material of Bacteria and Archaea (small download).",
+                    "细菌和古菌模式材料的 RefSeq 16S rRNA 基因序列（下载量小）。"),
+    "bl_custom": ("My own 16S rRNA gene sequences (FASTA)", "自己的 16S rRNA 基因序列（FASTA）"),
     "bl_ltp": ("LTPlus release (FASTA + table)", "LTPlus 版本（FASTA + 表格）"),
     "bl_ltp_link": ("Download the FASTA file and the table of the same release from the LTP website: "
                     "<a href='https://bioinfo.uib.es/ltp/'>bioinfo.uib.es/ltp</a>",
@@ -683,13 +683,13 @@ TEXT = {
                      "• 没有登录号的种：模式菌株的基因组。\n"
                      "命名：种名 / 菌株号 / 登录号，或“其他…”= 列名“A-B-C”；只给登录号的基因组，种名和菌株号取自其 NCBI 记录。"
                      "输出文件夹中另有 manifest.tsv 和 failed.tsv。"),
-    "h_tb_16s": ("16S rRNA sequences of tables or pasted names / accessions, in this order of sources: 16S accession "
+    "h_tb_16s": ("16S rRNA gene sequences of tables or pasted names / accessions, in this order of sources: 16S accession "
                  "in the table; 16S list of page 3.0; local 16S libraries; LPSN type-strain 16S (higher taxa: type "
                  "genus > type species > type strain); extracted from the genome (downloaded if needed).\n"
                  "Entries given only by accession: species name and strain from the 16S library or the NCBI record "
                  "(genome or nucleotide).\n"
                  "One FASTA (longest copy, or all copies), optional one file per entry, _manifest.tsv, _failed.tsv.",
-                 "从表格或粘贴的名称 / 登录号获取 16S rRNA 序列，来源依次为：表中的 16S 登录号；3.0 页面的 16S 列表；本地 16S 库；"
+                 "从表格或粘贴的名称 / 登录号获取 16S rRNA 基因序列，来源依次为：表中的 16S 登录号；3.0 页面的 16S 列表；本地 16S 库；"
                  "LPSN 模式菌株 16S（高级单元：模式属 > 模式种 > 模式菌株）；从基因组中提取（需要时下载）。\n"
                  "只给登录号的条目：种名和菌株号取自 16S 库或 NCBI 记录（基因组或核酸记录）。\n"
                  "输出一个 FASTA（最长拷贝或所有拷贝），可选每条单独一个文件，另有 _manifest.tsv、_failed.tsv。"),
@@ -853,6 +853,32 @@ COLUMN_TEXT_SC = {
     "pub_link": "文章链接", "publication": "出处", "emended_in": "修订文献", "register": "注册列表",
     "seqcode_link": "SeqCode 链接", "type_name": "命名模式", "record_no": "注册库编号", "note": "备注",
 }
+# LPSN's terms allow automated download only through the API and the download file, or with the maintainers'
+# permission. TG-hunter has not (yet) obtained it for the web pages: warn when they are chosen.
+SHOW_LPSN_WEB_NOTICE = True
+TEXT.update({
+    "web_suppl": ("Also add names from the LPSN web pages (child lists of higher taxa)",
+                  "同时从 LPSN 网页补充名称（上级类群的子类群列表）"),
+    "h_web_suppl": ("Reads the child lists of higher taxa from the LPSN web pages and adds the names that are in "
+                    "neither the API nor the download file (e.g. genera that are not validly published).",
+                    "从 LPSN 网页读取上级类群的子类群列表，补充 API 和下载文件中都没有的名称（例如未合格发表的属）。"),
+    "lpsn_web_title": ("LPSN web pages", "LPSN 网页"),
+    "lpsn_web_notice": ("TG-hunter has not (yet) obtained LPSN's permission for automated access to its web pages: "
+                        "LPSN's terms allow automated download only through the API and the download file, or with "
+                        "the maintainers' permission (lpsn.dsmz.de/text/copyright).\n\nPlease use the web pages only "
+                        "for small, occasional queries for your own research, keep the delay between requests, and "
+                        "cite LPSN (CC BY-SA 4.0) when you use the data.",
+                        "TG-hunter 目前尚未获得 LPSN 对自动读取网页的许可：按 LPSN 的条款，自动下载数据只能通过 API 和"
+                        "下载文件，或须经维护者许可（lpsn.dsmz.de/text/copyright）。\n\n请仅在个人研究中少量、偶尔使用"
+                        "网页方式，保持请求间隔，使用数据时请注明引用 LPSN（CC BY-SA 4.0）。"),
+    "h_source_notice": ("\n\nNote: TG-hunter has not yet obtained LPSN's permission for automated access to the web "
+                        "pages; use them sparingly.",
+                        "\n\n注意：TG-hunter 尚未获得 LPSN 对自动读取网页的许可，请谨慎、少量使用网页方式。"),
+})
+if SHOW_LPSN_WEB_NOTICE:
+    for _k in ("h_source", "h_web_suppl"):
+        TEXT[_k] = tuple(a + b for a, b in zip(TEXT[_k], TEXT["h_source_notice"]))
+
 RANK_ZH = {"genome": "基因组", "domain": "域", "kingdom": "界", "phylum": "门", "class": "纲", "subclass": "亚纲", "order": "目",
            "suborder": "亚目", "family": "科", "subfamily": "亚科", "tribe": "族", "genus": "属", "subgenus": "亚属",
            "species": "种", "subspecies": "亚种", "variety": "变种"}
@@ -899,6 +925,8 @@ def child_env(env=None):
     env["PYTHONUNBUFFERED"] = "1"
     env["PYTHONIOENCODING"] = "utf-8"
     env["TGH_NONINTERACTIVE"] = "1"     # scripts never wait for a typed answer; the GUI asks in dialogs
+    if not SHOW_LPSN_WEB_NOTICE:
+        env["TGH_NO_LPSN_NOTICE"] = "1"
     return env
 
 
@@ -1698,12 +1726,12 @@ class LpsnTab(BaseTab):
         self.src_web = QRadioButton(tr("src_web"))
         self.src_api = QRadioButton(tr("src_api"))
         grp = QButtonGroup(self)
-        grp.addButton(self.src_web)
         grp.addButton(self.src_api)
-        self.src_web.setChecked(True)
+        grp.addButton(self.src_web)
+        self.src_api.setChecked(True)
         f.addWidget(QLabel(tr("source")), row, 0)
-        f.addWidget(self.src_web, row, 1)
-        f.addWidget(self.src_api, row, 2, 1, 2)
+        f.addWidget(self.src_api, row, 1)
+        f.addWidget(self.src_web, row, 2, 1, 2)
         f.addWidget(HelpButton("h_source"), row, 4)
         row += 1
         self.account_btn = QPushButton(tr("account"))
@@ -1714,10 +1742,21 @@ class LpsnTab(BaseTab):
         al = QHBoxLayout(self.api_box)
         al.setContentsMargins(20, 0, 0, 0)
         al.addWidget(self.api_only)
+        al.addWidget(HelpButton("h_api_only"))
         al.addStretch(1)
-        f.addWidget(self.api_box, row, 0, 1, 4)
-        self.api_help = HelpButton("h_api_only")
-        f.addWidget(self.api_help, row, 4)
+        f.addWidget(self.api_box, row, 0, 1, 5)
+        self.api_help = self.api_box
+        row += 1
+        self.web_suppl = QCheckBox(tr("web_suppl"))
+        self.suppl_box = QWidget()
+        sl = QHBoxLayout(self.suppl_box)
+        sl.setContentsMargins(20, 0, 0, 0)
+        sl.addWidget(self.web_suppl)
+        sl.addWidget(HelpButton("h_web_suppl"))
+        sl.addStretch(1)
+        f.addWidget(self.suppl_box, row, 0, 1, 5)
+        self.web_suppl.toggled.connect(lambda on: on and self.web_notice())
+        self.api_only.toggled.connect(lambda on: self.web_suppl.setEnabled(not on) or self.source_changed())
         row += 1
         self.csv_combo = QComboBox()
         self.csv_combo.setToolTip(tr("csv_tip"))
@@ -1777,14 +1816,22 @@ class LpsnTab(BaseTab):
         f.addLayout(bl, row, 0, 1, 4)
         f.setRowStretch(row + 1, 1)
         self.src_web.toggled.connect(self.source_changed)
+        self._loading = True
 
         self.finish_layout(g1, self.results_group())
         self.load_settings()
         self.source_changed()
         self.reload_results()
         self.fill_csv_combo()
+        self._loading = False
+        self.src_web.toggled.connect(lambda on: on and self.web_notice())
         self.datadir.edit.editingFinished.connect(self.reload_results)
         self.datadir.edit.editingFinished.connect(self.fill_csv_combo)
+
+    def web_notice(self):
+        """Reminder when the LPSN web pages are chosen (automated access needs LPSN's permission)."""
+        if SHOW_LPSN_WEB_NOTICE and not getattr(self, "_loading", False):
+            QMessageBox.information(self, tr("lpsn_web_title"), tr("lpsn_web_notice"))
 
     # ---- settings
     def load_settings(self):
@@ -1797,8 +1844,9 @@ class LpsnTab(BaseTab):
         self.update_account_label()
         self.delay.setValue(float(s.value("lpsn/delay", 1.0)))
         set_combo(self.bottom, s.value("lpsn/bottom", "species"))
-        if s.value("lpsn/source", "web") == "api":
-            self.src_api.setChecked(True)
+        if s.value("lpsn/source", "api") == "web":
+            self.src_web.setChecked(True)
+        self.web_suppl.setChecked(s.value("lpsn/web_suppl", "false") == "true")
 
     def save_settings(self):
         s = self.settings
@@ -1808,14 +1856,16 @@ class LpsnTab(BaseTab):
         s.setValue("lpsn/delay", self.delay.value())
         s.setValue("lpsn/bottom", self.bottom.currentData())
         s.setValue("lpsn/source", "api" if self.src_api.isChecked() else "web")
+        s.setValue("lpsn/web_suppl", "true" if self.web_suppl.isChecked() else "false")
 
     def source_changed(self):
         api = self.src_api.isChecked()
         self.api_box.setVisible(api)
-        self.api_help.setVisible(api)
-        self.csv_combo.setEnabled(not api)
-        self.csv_browse.setEnabled(not api)
-        self.csv_label.setEnabled(not api)
+        self.suppl_box.setVisible(api)
+        csv = not (api and self.api_only.isChecked())    # the download file serves both sources
+        self.csv_combo.setEnabled(csv)
+        self.csv_browse.setEnabled(csv)
+        self.csv_label.setEnabled(csv)
 
     # ---- account and CSV file
     def update_account_label(self):
@@ -1892,8 +1942,11 @@ class LpsnTab(BaseTab):
             args += ["--source", "api", "--user", self.user or "<e-mail>"]
             if self.api_only.isChecked():
                 args.append("--api-only")
-            elif self.csv_mode:
-                args += ["--csv", self.csv_mode]
+            else:
+                if self.csv_mode:
+                    args += ["--csv", self.csv_mode]
+                if self.web_suppl.isChecked():
+                    args.append("--web-supplement")
         else:
             args += ["--source", "web"]
             if self.csv_mode:

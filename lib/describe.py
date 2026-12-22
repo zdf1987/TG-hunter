@@ -77,7 +77,7 @@ SOURCES_16S = {
              "GTDB genomes. https://gtdb.ecogenomic.org",
              "GTDB data are released under the Creative Commons Attribution-ShareAlike 4.0 licence; cite GTDB "
              "as indicated on its website."),
-    "NCBI": ("NCBI RefSeq Targeted Loci: curated 16S rRNA sequences of type material of Bacteria and Archaea. "
+    "NCBI": ("NCBI RefSeq Targeted Loci: curated 16S rRNA gene sequences of type material of Bacteria and Archaea. "
              "https://ftp.ncbi.nlm.nih.gov/refseq/TargetedLoci/",
              "NCBI places no restrictions on the use of these data; cite NCBI RefSeq."),
 }
@@ -125,7 +125,7 @@ def describe_16s(folder):
     p = m.get("params") or {}
     rules = []
     if m.get("source") == "GTDB":
-        rules = ["- One 16S sequence per GTDB species.",
+        rules = ["- One 16S rRNA gene sequence per GTDB species.",
                  "- The representative genome's longest 16S is used if it is at least %s bp; otherwise the "
                  "longest 16S of another genome of the species (genomes with a sequence of that length first, "
                  "then type strain, quality = completeness - 5 x contamination, length)." % p.get("full_length"),
@@ -134,7 +134,7 @@ def describe_16s(folder):
         rep = os.path.join(folder, "build_report.tsv")
         if os.path.exists(rep):
             n = sum(1 for _ in open(rep, encoding="utf-8")) - 1
-            rules.append("- Species without a usable 16S sequence: {:,}.".format(n))
+            rules.append("- Species without a usable 16S rRNA gene sequence: {:,}.".format(n))
     elif p:
         rules = ["- %s: %s" % (k.replace("_", " "), v) for k, v in p.items()]
     sections.append(("How it was built", rules))
@@ -143,7 +143,7 @@ def describe_16s(folder):
         "- 16S_index.tsv: id, genome accession, species, type, length, source, reason, strain, taxonomy.",
         "- manifest.json: machine-readable summary used by TG-hunter."]))
     src, terms = SOURCES_16S.get(m.get("source"), (m.get("description"), m.get("terms")))
-    return write(folder, "16S rRNA library: %s %s" % (m.get("source"), m.get("version")), summary, sections,
+    return write(folder, "16S rRNA gene library: %s %s" % (m.get("source"), m.get("version")), summary, sections,
                  src, terms)
 
 

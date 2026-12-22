@@ -823,7 +823,7 @@ def integrate(records, primary="LPSN"):
 
 # ====================================================================== 16S identity per input
 def input_queries(groups):
-    """[(label, sequence)] of the inputs with a 16S sequence."""
+    """[(label, sequence)] of the inputs with a 16S rRNA gene sequence."""
     out = []
     for g in groups:
         an = nearest.Analysis.load(g["analysis"])
@@ -1106,7 +1106,7 @@ CORE = [("status", "Status", "taxon", True),
         ("genome_kind", "Genome kind", "genome", True),
         ("completeness", "Completeness (%)", "genome", True),
         ("contamination", "Contamination (%)", "genome", True),
-        ("ssu", "16S rRNA", "both", True),
+        ("ssu", "16S rRNA gene", "both", True),
         ("genome_size", "Genome size (bp)", "genome", False),
         ("gc", "GC (%)", "genome", False),
         ("assembly", "Assembly", "genome", False),
@@ -1201,7 +1201,7 @@ def _ssu_text(grecs):
 
 
 class SsuIndex:
-    """Where the 16S rRNA sequences are: 16S libraries (data/databases/16S/*: NCBI RefSeq 16S by species + strain,
+    """Where the 16S rRNA gene sequences are: 16S libraries (data/databases/16S/*: NCBI RefSeq 16S by species + strain,
     GTDB / NCBI_new_genomes by genome accession) and the 16S extracted in step 2 (databases/genomes/
     16S_longest.fna). Paths are kept relative to the data folder."""
 
@@ -1242,7 +1242,7 @@ class SsuIndex:
                                                 "file": rel, "id": acc, "length": str(len(seq))}
 
     def for_genome(self, g, grecs, species_name):
-        """All 16S sequences known for a genome, best first: RefSeq 16S of the same strain, library sequence of the
+        """All 16S rRNA gene sequences known for a genome, best first: RefSeq 16S of the same strain, library sequence of the
         genome, 16S extracted in step 2; else a pointer to the genome itself (copies counted but not extracted)."""
         out = []
         sp = norm_name(species_name)
@@ -1811,7 +1811,7 @@ SSU_COLS = ["No.", "name", "genome", "kind", "source", "file", "sequence id", "l
 
 
 def write_ssu_list(path, rmeta):
-    """Every 16S sequence known for the rows of a merged table, one line each (best first per row): kind
+    """Every 16S rRNA gene sequence known for the rows of a merged table, one line each (best first per row): kind
     library / extracted = sequence in a FASTA file (path relative to the data folder); genome = copies counted
     but not extracted (to be extracted from the genome file)."""
     with open(path, "w", encoding="utf-8") as f:
