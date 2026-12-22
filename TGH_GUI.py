@@ -104,7 +104,7 @@ IS_WIN = sys.platform.startswith("win")
 
 # ====================================================================================== texts
 TEXT = {
-    "title": ("TG-hunter %s – Taxonomy-based Genome Hunter", "TG-hunter %s – 基于分类的基因组猎手"),
+    "title": ("TG-hunter %s – Taxonomy-based Genome Hunter", "TG-hunter %s – 基于分类的基因组汇集工具"),
     "tab_lpsn": ("2.1 LPSN", "2.1 LPSN"), "tab_seqcode": ("2.2 SeqCode", "2.2 SeqCode"),
     "tab_gtdb": ("2.3 GTDB", "2.3 GTDB"),
     "tab_ncbi": ("NCBI", "NCBI"), "tab_merge": ("3.0 Collect genomes", "3.0 收集基因组"),
@@ -411,7 +411,7 @@ TEXT = {
                    "genes and genomes from LPSN, SeqCode, GTDB and NCBI.\n\nFree software under the GNU General "
                    "Public License v3.0 (GPL-3.0); no warranty.\nhttps://github.com/zdf1987/TG-hunter\n"
                    "LPSN data: https://lpsn.dsmz.de (CC BY-NC 4.0).",
-                   "TG-hunter %s（GUI %s）– 基于分类的基因组猎手\n从 LPSN、SeqCode、GTDB 和 NCBI 收集近缘类群、模式菌株、"
+                   "TG-hunter %s（GUI %s）– 基于分类的基因组汇集工具\n从 LPSN、SeqCode、GTDB 和 NCBI 收集近缘类群、模式菌株、"
                    "16S rRNA 基因和基因组。\n\n自由软件，按 GNU 通用公共许可证第 3 版（GPL-3.0）发布；不提供任何担保。\n"
                    "https://github.com/zdf1987/TG-hunter\nLPSN 数据：https://lpsn.dsmz.de（CC BY-NC 4.0）。"),
     # ---- Identification page

@@ -88,7 +88,7 @@ Data obtained from the sources keep their own licences (see above).
 
 ## 中文简介
 
-TG-hunter（基于分类的基因组猎手）用于为新分离的原核生物菌株或任意类群查找近缘类群，以及它们的名称、模式菌株、
+TG-hunter（基于分类的基因组汇集工具）用于为新分离的原核生物菌株或任意类群查找近缘类群，以及它们的名称、模式菌株、
 16S rRNA 基因和基因组，并汇总成一张表，可直接下载和比较基因组与序列。程序整合 LPSN、SeqCode 注册库、GTDB 和
 NCBI，只在有证据（登录号或菌株号）时才把信息放到基因组上，并标出各数据源不一致之处。
 
