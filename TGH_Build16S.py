@@ -284,7 +284,7 @@ def guess_species(desc):
     'Aerococcus viridans|type|1497' is understood too."""
     d = desc.split("|")[0].strip()
     w = re.sub(r"^(Candidatus|uncultured)\s+", "", d).split()
-    if len(w) >= 2 and re.match(r"^[A-Z][a-z]+(_[A-Z]+)?$", w[0]) and re.match(r"^[a-z][a-z0-9_-]+\.?$", w[1]):
+    if len(w) >= 2 and re.match(r"^[A-Z][a-z]+(_[A-Z]+)?$", w[0]) and re.match(r"^[a-z][a-z0-9-]+(_[A-Z]+)?\.?$", w[1]):
         return " ".join(w[:2])
     return ""
 
@@ -456,7 +456,8 @@ def build_ltp(args):
                         "species": species, "type": typ, "length": len(seq), "source": "LTPlus",
                         "reason": ("type strain" + (", type species" if r.get("type species", "").upper() == "T"
                                                     else "")) if typ else ltp_kind(acc, full),
-                        "strain": ltp_strain(full, species), "taxonomy": tax, "seq": seq})
+                        "strain": ltp_strain(full, species), "taxonomy": tax, "seq": seq,
+                        "name": "" if species else full})
     for nm in only_cs:
         report.append((nm, "only in the table (no sequence)"))
     params = {"FASTA": os.path.basename(args.fasta), "table": os.path.basename(args.csv),
@@ -466,7 +467,7 @@ def build_ltp(args):
     extra = {"description": "LTPlus of the All-Species Living Tree Project (LTP): 16S rRNA sequences of the "
                             "type strains of all validly published species plus further sequences (genomes, "
                             "isolates, environmental). Type strains are flagged.",
-             "terms": "LTP / LTPlus: see https://imedea.uib-csic.es/mmg/ltp/ for terms of use and citation "
+             "terms": "LTP / LTPlus: see https://bioinfo.uib.es/ltp/ for terms of use and citation "
                       "(Ludwig W. et al. 2021, Syst Appl Microbiol 44:126218)."}
     ssu16s.write_library(folder, records, "LTPlus", version, params, report, args.blast_bin, log, extra)
     log("LTPlus library: %d sequences (%d type strains, %d shorter than %d bp skipped) -> %s" % (

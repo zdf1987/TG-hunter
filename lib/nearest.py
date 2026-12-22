@@ -384,13 +384,33 @@ def is_placeholder(species):
     return len(w) >= 2 and (re.match(r"^sp\d", w[1]) is not None or "_" in w[0] or "_" in w[1])
 
 
+def hit_label(r):
+    """Name shown for a library entry. Entries without a species name (LTPlus: 'uncultured bacterium',
+    'metagenome' ...) are shown by their kind and the lowest named taxon of their classification, e.g.
+    'uncultured (Opitutaceae)'."""
+    if r.get("species"):
+        return r["species"]
+    taxa = [t.strip() for t in re.split(r"[;/]", r.get("taxonomy") or "") if t.strip()]
+    taxa = [re.sub(r"~\d+$", "", t) for t in taxa]
+    taxa = [t for t in taxa if t.lower() not in ("noname", "unclassified", "unknown", "incertae sedis", "na")
+            and not re.match(r"^[a-z]__$", t)]
+    kind = "uncultured" if re.search(r"uncultured|environmental|metagenome", r.get("reason") or "", re.I) \
+        else "unnamed"
+    # the library's own description (newer libraries), without clone / isolate numbers
+    own = re.split(r"\s+(clone|isolate|strain|str\.|partial|16S)\b", (r.get("name") or "").strip(), 1)[0].strip()
+    kind = own or kind
+    taxon = re.sub(r"^[a-z]__", "", taxa[-1]) if taxa else ""
+    return "%s (%s)" % (kind, taxon) if taxon and taxon.lower() not in kind.lower() else kind
+
+
 def rank_hits(raw, index, lib_label):
     out = []
     for d in raw:
         r = index.get(d["sseqid"], {})
         ln = int(d["length"])
         cov = 100.0 * ln / max(1, min(int(d["qlen"]), int(d["slen"])))
-        out.append({"id": d["sseqid"], "species": r.get("species", ""), "type": r.get("type") == "type",
+        out.append({"id": d["sseqid"], "species": r.get("species", ""), "label": hit_label(r),
+                    "type": r.get("type") == "type",
                     "identity": float(d["pident"]), "coverage": min(100.0, cov), "bitscore": float(d["bitscore"]),
                     "accession": r.get("genome") or d["sseqid"], "taxonomy": r.get("taxonomy", ""),
                     "strain": r.get("strain", ""), "library": lib_label,
@@ -722,7 +742,7 @@ def write_results_csv(path, units, libs):
                     lst = u["hits"].get(lib["label"], [])
                     if i < len(lst):
                         h = lst[i]
-                        row += [h["species"] + (" (T)" if h["type"] and not h["placeholder"] else ""),
+                        row += [(h.get("label") or h["species"]) + (" (T)" if h["type"] and not h["placeholder"] else ""),
                                 "%.1f" % h["coverage"], "%.2f" % h["identity"], h["accession"]]
                     else:
                         row += ["", "", "", ""]

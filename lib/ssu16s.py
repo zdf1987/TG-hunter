@@ -15,7 +15,8 @@ import subprocess
 from .common import NO_WINDOW, read_json, write_json
 
 FORMAT = "TG-hunter 16S library"
-INDEX_COLS = ["id", "genome", "species", "type", "length", "source", "reason", "strain", "taxonomy"]
+INDEX_COLS = ["id", "genome", "species", "type", "length", "source", "reason", "strain", "taxonomy", "name"]
+# name: the original description of entries without a species name (LTPlus: "uncultured bacterium", "metagenome")
 
 
 def is_library(folder):
