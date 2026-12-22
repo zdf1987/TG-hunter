@@ -18,6 +18,7 @@ Examples
 """
 import argparse
 import getpass
+import datetime
 import os
 import re
 import sys
@@ -67,8 +68,24 @@ def cmd_fetch(args):
     if source == "api":
         if not (user and pw):
             sys.exit("ERROR: the LPSN API needs an account: --user and --password (or LPSN_USER / LPSN_PASSWORD).")
-        backend = core.ApiBackend(cache, user, pw, refresh=args.refresh, web_supplement=not args.api_only,
-                                  delay=args.delay, offline=args.offline)
+        csv = None
+        if not args.api_only:
+            # names that are not validly published: from the LPSN download file (an access LPSN allows)
+            path = args.csv if args.csv and args.csv != "auto" else lpsn_download.newest_local(csv_folder(args.datadir))
+            m = re.search(r"(\d{4}-\d{2}-\d{2})", os.path.basename(path or ""))
+            old = not m or (datetime.date.today() - datetime.date.fromisoformat(m.group(1))).days > 30
+            if not args.offline and (not path or (old and not (args.csv and args.csv != "auto"))):
+                try:
+                    path = lpsn_download.update(user, pw, csv_folder(args.datadir)) or path
+                except Exception as e:
+                    log("note: LPSN download file not updated (%s)" % e)
+            if path:
+                csv = LpsnCsv(path)
+                log("LPSN download file %s: %d names" % (os.path.basename(path), len(csv)))
+            else:
+                log("WARNING: no LPSN download file: names that are not validly published will be missing")
+        backend = core.ApiBackend(cache, user, pw, refresh=args.refresh, web_supplement=args.web_supplement,
+                                  delay=args.delay, offline=args.offline, csv=csv)
     else:
         csv = None
         if args.csv == "auto":
@@ -207,8 +224,11 @@ def main(argv=None):
     f.add_argument("--password", help="LPSN API password; or LPSN_PASSWORD; asked for if missing")
     f.add_argument("--credentials", help="file with the API e-mail on line 1 and the password on line 2")
     f.add_argument("--api-only", action="store_true",
-                   help="API source: do not add names that are not validly published from the web pages "
-                        "(the API holds only validly published names)")
+                   help="API source: only the API (validly published names); no names from the download file")
+    f.add_argument("--web-supplement", action="store_true",
+                   help="API source: also read the child lists of higher taxa from the LPSN web pages (adds names "
+                        "that are not validly published above species; automated access to the web pages needs "
+                        "LPSN's permission)")
     f.add_argument("--csv", help="LPSN download file (lpsn_gss_*.csv) to save web requests for species; "
                                  "'auto' = the newest file downloaded with the 'csv' command")
     f.add_argument("--delay", type=float, default=1.0, help="seconds between web requests (default: 1)")

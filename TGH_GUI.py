@@ -127,7 +127,7 @@ TEXT = {
     "src_api": ("LPSN API (free account)", "LPSN API（免费账号）"),
     "email": ("E-mail:", "邮箱："), "password": ("Password:", "密码："),
     "pw_tip": ("The password is not saved.", "密码不会被保存。"),
-    "api_only": ("API names only (skip names that are not validly published)",
+    "api_only": ("API names only (no names that are not validly published)",
                  "只用 API 的名称（不补充未合格发表的名称）"),
     "csv": ("LPSN CSV file:", "LPSN CSV 文件："),
     "csv_none": ("not used", "不使用"), "csv_auto": ("newest downloaded: %s", "最新下载：%s"),
@@ -305,12 +305,14 @@ TEXT = {
                      "（任务 2 的基因组筛选需要它）；选种或更高级，表格更短。种以上的类群总会给出代表种和代表基因组。"),
     "h_source": ("LPSN web pages: no account needed; one page per taxon (about 1 per second).\n\nLPSN API: "
                  "faster for large taxa; needs your free LPSN account (button 'LPSN account…'). The API holds only "
-                 "validly published names; the others are added from the web pages.",
+                 "validly published names; species and subspecies that are not validly published are added from "
+                 "the LPSN download file (CSV), downloaded automatically with the same account.",
                  "LPSN 网页：不需要账号；每个类群读取一个页面（约每秒一个）。\n\nLPSN API：类群大时更快；需要你的免费 LPSN 账号"
-                 "（“LPSN 账号…”按钮）。API 只有合格发表的名称，其余名称从网页补充。"),
+                 "（“LPSN 账号…”按钮）。API 只有合格发表的名称，未合格发表的种和亚种从 LPSN 下载文件（CSV）补充，"
+                 "该文件会用同一账号自动下载。"),
     "h_api_only": ("Use only the names of the API (validly published names) and do not add the other names from the "
-                   "web pages. Faster, but synonyms that were never validly published are missing.",
-                   "只用 API 里的名称（合格发表的名称），不从网页补充其他名称。更快，但从未合格发表的名称会缺失。"),
+                   "LPSN download file. Names that were never validly published are then missing.",
+                   "只用 API 里的名称（合格发表的名称），不从 LPSN 下载文件补充其他名称。未合格发表的名称会缺失。"),
     "h_csv": ("LPSN CSV file (all validly published genera, species and subspecies). With it, the species are "
               "taken from the file instead of the web pages: far fewer requests for large taxa. 'Download / update' "
               "gets the newest file with your LPSN account; 'Browse…' takes a file you downloaded yourself. Names "
@@ -1890,6 +1892,8 @@ class LpsnTab(BaseTab):
             args += ["--source", "api", "--user", self.user or "<e-mail>"]
             if self.api_only.isChecked():
                 args.append("--api-only")
+            elif self.csv_mode:
+                args += ["--csv", self.csv_mode]
         else:
             args += ["--source", "web"]
             if self.csv_mode:

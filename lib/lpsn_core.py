@@ -97,9 +97,13 @@ class WebBackend:
 class ApiBackend:
     name = "api"
 
-    def __init__(self, cache_dir, user, password, refresh=False, web_supplement=True, delay=1.0, offline=False):
+    def __init__(self, cache_dir, user, password, refresh=False, web_supplement=False, delay=1.0, offline=False,
+                 csv=None):
         self.api = LpsnApi(user, password)
-        # the API holds only validly published names: child taxa with other names come from the web page
+        # the API holds only validly published names: species and subspecies with other names come from the LPSN
+        # download file (csv); the web pages only when asked for (automated web access needs LPSN's permission)
+        self.csv = csv
+        self.csv_added = 0
         self.web = WebBackend(cache_dir, delay=delay, refresh=refresh, offline=offline) if web_supplement else None
         self.web_added = 0
         self.cache_file = os.path.join(cache_dir, "api", "records.json")
@@ -120,8 +124,18 @@ class ApiBackend:
     def get(self, key, parent=None):
         if key in self.recs:
             return self.recs[key]
-        if key.startswith("/"):                       # a name only on the LPSN web pages
-            rec = self.web.get(key, parent)
+        if key.startswith("/"):                       # a name not in the API: download file, else web page
+            rec = self.csv.record(key) if self.csv is not None else None
+            if rec is not None:
+                if parent is not None:
+                    rec["lineage"] = dict(parent.get("lineage", {}))
+                    rec["lineage_keys"] = dict(parent.get("lineage_keys", {}))
+                rec["lineage"][rec["rank"]] = rec["name"]
+                rec.setdefault("lineage_keys", {})[rec["rank"]] = key
+            elif self.web is not None:
+                rec = self.web.get(key, parent)
+            else:
+                raise IOError("%s is not in the LPSN API nor in the download file" % key)
             self.recs[key] = rec
             return rec
         rid = key.split(":", 1)[1]
@@ -140,6 +154,8 @@ class ApiBackend:
     def children(self, rec):
         if rec.get("source") == "web":
             return self.web.children(rec)
+        if rec.get("source") == "csv":
+            return [(k, r) for _, k, r in sorted(self.csv.children_of(rec["name"]), key=lambda x: bare_name(x[0]))]
         rid = int(rec["record_no"])
         ids = self.api.flexible_search({"lpsn_parent_id": rid})
         self._entries(ids)
@@ -148,6 +164,13 @@ class ApiBackend:
             e = self.entries.get(str(i))
             if e:
                 out.append((e.get("full_name", ""), api_key(i), e.get("category", "")))
+        if self.csv is not None and rec.get("rank") in ("genus", "species"):
+            have = {bare_name(n) for n, _, _ in out}
+            for name, path, rank in self.csv.children_of(rec["name"]):
+                if bare_name(name) not in have:
+                    out.append((name, path, rank))
+                    have.add(bare_name(name))
+                    self.csv_added += 1
         if self.web is not None:
             try:
                 page_rec = self.web.get("/taxon/%s" % rid)
@@ -247,6 +270,8 @@ class ApiBackend:
 
     def stats(self):
         s = "%d LPSN API requests" % self.api.requests
+        if self.csv is not None:
+            s += "; %d names (not validly published) from the LPSN download file" % self.csv_added
         if self.web is not None:
             s += "; web pages: %d downloaded, %d from local cache; %d names only on the web pages" % (
                 self.web.f.requests, self.web.f.cache_hits, self.web_added)

@@ -1,4 +1,4 @@
-"""LPSN download file (lpsn_gss_YYYY-MM-DD.csv: genera, species, subspecies with validly published names)."""
+"""LPSN download file (lpsn_gss_YYYY-MM-DD.csv: genera, species and subspecies, validly published or not)."""
 import csv
 import re
 
@@ -29,7 +29,7 @@ def parse_status(status):
 
 class LpsnCsv:
     def __init__(self, path):
-        self.by_rn, self.by_path = {}, {}
+        self.by_rn, self.by_path, self.kids = {}, {}, {}
         with open(path, encoding="utf-8-sig", newline="") as f:
             for row in csv.DictReader(f):
                 rn = (row.get("record_no") or "").strip()
@@ -39,6 +39,18 @@ class LpsnCsv:
                 p = _path(row.get("address", ""))
                 if p:
                     self.by_path[p] = row
+                    # species under their genus, subspecies under their species (the file has no higher ranks)
+                    if row.get("subsp_epithet"):
+                        parent = "%s %s" % (row["genus_name"], row["sp_epithet"])
+                    elif row.get("sp_epithet"):
+                        parent = row["genus_name"]
+                    else:
+                        continue
+                    self.kids.setdefault(parent.strip().lower(), []).append((self.name(row), p, self.rank(row)))
+
+    def children_of(self, name):
+        """(name, LPSN path, rank) of the species of a genus or the subspecies of a species."""
+        return list(self.kids.get(re.sub(r"^Candidatus\s+", "", (name or "").replace('"', "")).strip().lower(), []))
 
     def __len__(self):
         return len(self.by_rn)
